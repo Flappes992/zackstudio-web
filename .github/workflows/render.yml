@@ -166,7 +166,7 @@ jobs:
           path: bilder
       - name: Video und Kontaktbogen
         run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -version | head -1      # auf ubuntu-24.04 vorinstalliert
           ls bilder | head -3; echo "…"; ls bilder | wc -l
           # Schlüsselbild alle 5 Bilder: das Scrollen springt verzögerungsfrei
           ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'bilder/b*.png' \
