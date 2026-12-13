@@ -1,0 +1,134 @@
+name: Klappe rendern
+
+# Rendert render/klappe.py mit Blender/Cycles in Teilen parallel und setzt
+# daraus das scrollbare Video zusammen. Öffentliches Repo: Actions-Minuten
+# sind unbegrenzt. Start nur von Hand.
+#
+# Nach dem Lauf liegen unter „Artifacts“: strecke.mp4 (plus Kontaktbogen).
+
+on:
+  workflow_dispatch:
+    inputs:
+      breite:   { description: "Bildbreite (Querformat) bzw. Höhe (Hochformat)", default: "2560" }
+      samples:  { description: "Cycles-Samples (adaptiv)", default: "96" }
+      hoch:     { description: "Hochformat fürs Handy (1 = ja)", default: "0" }
+      teile:    { description: "Parallele Teile (max. 20)", default: "20" }
+      bilder:   { description: "Bildanzahl der Sequenz", default: "300" }
+      extra:    { description: "Weitere Skript-Argumente, z. B. belichtung=0.3 dunst=0.006", default: "" }
+
+env:
+  BLENDER: "4.2.23"
+  HDR_URL: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/ferndale_studio_01_4k.hdr"
+  # Eingaben nur ueber Umgebungsvariablen in Befehle - nie direkt in run: interpoliert
+  E_BREITE: ${{ github.event.inputs.breite }}
+  E_SAMPLES: ${{ github.event.inputs.samples }}
+  E_HOCH: ${{ github.event.inputs.hoch }}
+  E_TEILE: ${{ github.event.inputs.teile }}
+  E_BILDER: ${{ github.event.inputs.bilder }}
+  E_EXTRA: ${{ github.event.inputs.extra }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          teile = max(1, min(20, int(os.environ["E_TEILE"])))
+          bilder = int(os.environ["E_BILDER"])
+          je = -(-bilder // teile)
+          liste = [{"nr": i, "von": i * je + 1, "bis": min(bilder, (i + 1) * je)} for i in range(teile) if i * je + 1 <= bilder]
+          print("matrix=" + json.dumps({"teil": liste}))
+          PY
+
+  teil:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Blender aus dem Zwischenspeicher
+        id: bl
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER }}-linux-x64
+
+      - name: Blender laden
+        if: steps.bl.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -fsSL "https://download.blender.org/release/Blender4.2/blender-${BLENDER}-linux-x64.tar.xz" | tar -xJ -C ~/blender --strip-components=1
+
+      - name: Studio-HDR aus dem Zwischenspeicher
+        id: hdr
+        uses: actions/cache@v4
+        with:
+          path: render/hdri/ferndale_studio_01_4k.hdr
+          key: hdr-ferndale-4k
+
+      - name: Studio-HDR laden (Poly Haven, CC0)
+        if: steps.hdr.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p render/hdri
+          curl -fsSL -o render/hdri/ferndale_studio_01_4k.hdr "$HDR_URL"
+
+      - name: Systembibliotheken für Blender ohne Bildschirm
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libice6 libegl1 ffmpeg > /dev/null
+
+      - name: Rendern Bilder ${{ matrix.teil.von }}–${{ matrix.teil.bis }}
+        env:
+          VON: ${{ matrix.teil.von }}
+          BIS: ${{ matrix.teil.bis }}
+        run: |
+          # Zahlen pruefen, Extra-Argumente nur als schluessel=wert-Woerter durchlassen
+          for v in "$E_BREITE" "$E_SAMPLES" "$E_HOCH" "$VON" "$BIS"; do [[ "$v" =~ ^[0-9]+$ ]] || { echo "ungueltige Eingabe: $v"; exit 1; }; done
+          extra=()
+          for w in $E_EXTRA; do [[ "$w" =~ ^[a-z]+=[A-Za-z0-9_.+-]+$ ]] && extra+=("$w"); done
+          ~/blender/blender -b --threads 0 -P render/klappe.py -- \
+            aus=aus "breite=$E_BREITE" "samples=$E_SAMPLES" "hoch=$E_HOCH" "von=$VON" "bis=$BIS" "${extra[@]}" \
+            2>&1 | grep -E "Fra:|fertig|Error|Traceback" | tail -40
+          ls aus | wc -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teil-${{ matrix.teil.nr }}
+          path: aus/*.png
+          retention-days: 7
+
+  zusammen:
+    needs: teil
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: teil-*
+          merge-multiple: true
+          path: bilder
+      - name: Video und Kontaktbogen
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ls bilder | head -3; echo "…"; ls bilder | wc -l
+          # Schlüsselbild alle 5 Bilder: das Scrollen springt verzögerungsfrei
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'bilder/b*.png' \
+            -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+            -x264-params "keyint=5:min-keyint=5:scenecut=0" -movflags +faststart -an strecke.mp4
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'bilder/b*.png' \
+            -vf "select='not(mod(n\,25))',scale=480:-1,tile=4x3" -frames:v 1 kontaktbogen.png
+          ls -la strecke.mp4 kontaktbogen.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strecke
+          path: |
+            strecke.mp4
+            kontaktbogen.png
+          retention-days: 30

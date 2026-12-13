@@ -1,0 +1,134 @@
+<title>Zack Studio</title>
+<style>
+:root{--nacht:#05060a;--chrom:#e9ebf1}
+*{box-sizing:border-box}
+html{background:var(--nacht)}
+body{margin:0;background:var(--nacht);overflow-x:hidden}
+
+/* Der Scrollweg steuert nur eine Sache: die Zeitmarke im Film. */
+.weg{height:900vh}
+
+.film,.outro{position:fixed;inset:0;width:100%;height:100%;
+  object-fit:cover;background:#000;display:block}
+.film{z-index:1}
+/* Das Outro ist 9:16. Auf Breitbild wuerde `cover` es so stark
+   vergroessern, dass nur ein Mittelstreifen bleibt - `contain` laesst es
+   ganz stehen, die schwarzen Raender gehen in der Seite auf. */
+.outro{z-index:2;object-fit:contain;opacity:0;pointer-events:none}
+
+.spur{position:fixed;left:0;bottom:0;height:1px;width:100%;
+  background:rgba(233,235,241,.10);z-index:5}
+.spur i{display:block;height:100%;width:0;background:var(--chrom)}
+
+.laden{position:fixed;inset:0;z-index:9;background:var(--nacht);
+  display:grid;place-items:center;transition:opacity .9s ease}
+.laden.weg{opacity:0;pointer-events:none}
+.laden i{display:block;width:min(42vw,240px);height:1px;
+  background:rgba(233,235,241,.16);position:relative}
+.laden i::after{content:'';position:absolute;inset:0;width:var(--f,0%);
+  background:var(--chrom);transition:width .25s linear}
+
+.hinweis{position:fixed;left:0;right:0;bottom:7vh;z-index:6;text-align:center;
+  color:#5a5e6b;font:12px/1.8 ui-monospace,monospace;letter-spacing:.22em;
+  opacity:0;transition:opacity .4s ease;pointer-events:none}
+</style>
+
+<div class="laden" id="laden"><i id="balken"></i></div>
+<video class="film" id="film" muted playsinline preload="auto"
+       disablepictureinpicture disableremoteplayback></video>
+<video class="outro" id="outro" muted playsinline preload="auto"
+       src="abspann.mp4" disablepictureinpicture disableremoteplayback></video>
+<div class="spur"><i id="spur"></i></div>
+<div class="weg"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"
+  integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm"
+  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+/* ──────────────────────────────────────────────────────────────────────
+   Zack Studio — „Die Klappe", abgespielt
+
+   Die Bilder entstehen nicht im Browser. Sie kommen aus Blender/Cycles
+   (render/klappe.py), gerendert in der Cloud; das Scrollen setzt nur noch
+   die Zeitmarke. Querformat strecke.mp4, Hochformat strecke-hoch.mp4.
+
+   Jedes Bild ist ein Schluesselbild, damit das Springen verzoegerungs-
+   frei ist; bei normalem Abstand muesste der Dekoder bis zum letzten
+   Schluesselbild zurueck und das Scrollen haengt sichtbar nach.
+   ────────────────────────────────────────────────────────────────────── */
+const klemm = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const elFilm = document.getElementById('film');
+const elOutro = document.getElementById('outro');
+const elSpur = document.getElementById('spur');
+const elBalken = document.getElementById('balken');
+const elLaden = document.getElementById('laden');
+
+/* Hochformat bekommt eine eigene Fassung. Ein 16:9-Film laesst sich auf
+   9:16 nicht formatfuellend zeigen, ohne die Haelfte wegzuschneiden -
+   genau der Fehler, den die Echtzeitfassung auf dem Handy hatte. */
+const hoch = innerWidth / innerHeight < .9;
+elFilm.src = hoch ? 'strecke-hoch.mp4' : 'strecke.mp4';
+
+const SCHNITT = .952;          // ab hier uebernimmt das Outro
+let dauer = 10.6, ziel = 0, ist = 0, laeuft = false;
+
+function lesen() {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  ziel = h > 0 ? klemm(scrollY / h) : 0;
+}
+addEventListener('scroll', lesen, { passive: true });
+addEventListener('resize', lesen);
+lesen();
+
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.Lenis) {
+  const l = new Lenis({ duration: 1.15, smoothWheel: true });
+  const f = (t) => { l.raf(t); requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+
+function schleife() {
+  requestAnimationFrame(schleife);
+  ist += (ziel - ist) * .11;
+  const t = klemm(ist / SCHNITT) * dauer;
+  /* Nur springen, wenn kein Sprung laeuft. Setzt man currentTime in
+     jedem Bild neu, bricht die Zuweisung den noch laufenden Suchlauf
+     ab - das Video bleibt dann fuer immer auf 0 stehen. */
+  if (!elFilm.seeking && Math.abs(elFilm.currentTime - t) > 1 / 50) {
+    try { elFilm.currentTime = t; } catch (e) {}
+  }
+  const amEnde = ist > SCHNITT;
+  if (amEnde && !laeuft) {
+    laeuft = true;
+    /* Bei 1,15 s stehen die Chromhaelften im Outro schon zusammen -
+       genau da, wo der Film sie abgibt. Von vorn abzuspielen zeigte den
+       Einflug ein zweites Mal. Erst abspielen, dann springen: ein
+       currentTime direkt vor play() bricht das Abspielen wieder ab. */
+    elOutro.play().then(() => { try { elOutro.currentTime = 1.15; } catch (e) {} })
+      .catch(() => { try { elOutro.currentTime = 1.15; } catch (e) {} });
+  } else if (!amEnde && laeuft) {
+    laeuft = false; elOutro.pause();
+    try { elOutro.currentTime = 1.15; } catch (e) {}
+  }
+  elOutro.style.opacity = amEnde ? 1 : 0;
+  elSpur.style.width = (ist * 100).toFixed(2) + '%';
+}
+
+let stand = 0;
+const tick = setInterval(() => { stand = Math.min(94, stand + 7);
+  elBalken.style.setProperty('--f', stand + '%'); }, 70);
+
+function los() {
+  clearInterval(tick);
+  elBalken.style.setProperty('--f', '100%');
+  if (elFilm.duration) dauer = elFilm.duration;
+  /* Einmal anspielen und sofort anhalten: iOS zeigt sonst bei einem nie
+     abgespielten Video kein Bild, auch wenn man nur die Zeit setzt. */
+  elFilm.play().then(() => elFilm.pause()).catch(() => {});
+  requestAnimationFrame(schleife);
+  setTimeout(() => elLaden.classList.add('weg'), 320);
+}
+Promise.race([
+  new Promise((ok) => elFilm.addEventListener('canplaythrough', ok, { once: true })),
+  new Promise((ok) => setTimeout(ok, 9000)),
+]).then(los);
+</script>
