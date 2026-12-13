@@ -54,7 +54,7 @@ S.render.motion_blur_shutter = 0.35
 S.render.film_transparent = False
 S.view_settings.view_transform = 'AgX'
 S.view_settings.look = 'AgX - Medium High Contrast'
-S.view_settings.exposure = float(ARGS.get('belichtung', 0.3))
+S.view_settings.exposure = float(ARGS.get('belichtung', 0.05))
 S.render.image_settings.file_format = 'PNG'
 S.render.image_settings.color_mode = 'RGB'
 S.render.image_settings.color_depth = '8'
@@ -96,7 +96,7 @@ hinter.inputs['Strength'].default_value = float(ARGS.get('hdrstaerke', 1.0))
 abbild.inputs['Rotation'].default_value = (0, 0, math.radians(float(ARGS.get('hdryaw', 235))))
 # Dunst: macht Lichtkegel sichtbar und gibt dem Raum Tiefe
 dunst = nt.nodes.new('ShaderNodeVolumeScatter')
-dunst.inputs['Density'].default_value = float(ARGS.get('dunst', 0.006))
+dunst.inputs['Density'].default_value = float(ARGS.get('dunst', 0.0))
 dunst.inputs['Anisotropy'].default_value = 0.55
 nt.links.new(dunst.outputs['Volume'], nt.nodes['World Output'].inputs['Volume'])
 
@@ -241,6 +241,62 @@ def fertig(o, c, dicke, fase, z=0.0):
 
 
 fertig(tafel, c_tafel, 0.014, 0.0015)
+tafel.hide_render = True            # nur Massvorlage - das Z darin ist nicht das Marken-Z
+tafel.hide_viewport = True
+tb = [Vector(v) for v in tafel.bound_box]
+t_w = max(v.x for v in tb) - min(v.x for v in tb)
+t_h = max(v.y for v in tb) - min(v.y for v in tb)
+t_mitte_y = (max(v.y for v in tb) + min(v.y for v in tb)) / 2 - mitte.y
+
+
+def platte_mit_gravur():
+    """Chromplatte in Tafelgroesse; das Marken-Z (z-klein) ist 6 mm tief
+    eingraviert, der Grund der Gravur schwarz lackiert - so wie es Sicci
+    auf dem Standbild angezeichnet hat. Boolean mit Materialuebernahme,
+    danach die Fase, damit auch die Gravurkanten Licht fangen."""
+    me = bpy.data.meshes.new('Tafel')
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(t_w, t_h, 0.016), verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('Tafel', me)
+    S.collection.objects.link(o)
+    o.data.materials.append(CHROM)
+    o.parent = rig
+    o.location = (0, t_mitte_y, 0.0)
+    # Schneidkoerper: das Z, in Mesh gewandelt, mit schwarzem Lack
+    z_cut, c_cut = svg_koerper('z-klein.svg', 'Gravur', 0.012, SCHWARZLACK, 0.0)
+    c_cut.extrude, c_cut.bevel_depth = 0.006, 0.0
+    for ob in bpy.data.objects:
+        ob.select_set(False)
+    z_cut.select_set(True)
+    bpy.context.view_layer.objects.active = z_cut
+    bpy.ops.object.convert(target='MESH')
+    z_cut = bpy.context.view_layer.objects.active
+    zb_ = [Vector(v) for v in z_cut.bound_box]
+    zm_ = Vector(((max(v.x for v in zb_) + min(v.x for v in zb_)) / 2,
+                  (max(v.y for v in zb_) + min(v.y for v in zb_)) / 2, 0))
+    zh_ = max(v.y for v in zb_) - min(v.y for v in zb_)
+    sk_ = (t_h * 0.56) / zh_
+    z_cut.parent = o
+    z_cut.scale = (sk_, sk_, 1.0)
+    z_cut.location = Vector((-zm_.x * sk_, -zm_.y * sk_, 0.008 - 0.006 + 0.0062))
+    z_cut.hide_render = True
+    z_cut.display_type = 'WIRE'
+    b = o.modifiers.new('Gravur', 'BOOLEAN')
+    b.operation, b.object, b.solver = 'DIFFERENCE', z_cut, 'EXACT'
+    try:
+        b.material_mode = 'TRANSFER'
+    except Exception:
+        pass
+    f = o.modifiers.new('Fase', 'BEVEL')
+    f.width, f.segments, f.limit_method = 0.0025, 3, 'ANGLE'
+    return o
+
+
+tafel_alt = tafel
+tafel = platte_mit_gravur()
 
 balken, c_balken = svg_koerper('z2-klappe.svg', 'Balken', 0.022, CHROM, 0.0018)
 fertig(balken, c_balken, 0.022, 0.0018, z=0.004)
@@ -278,18 +334,56 @@ def kasten(name, bx, by, bz, mat, fase=0.004):
     return o
 
 
-tb = [Vector(v) for v in tafel.bound_box]
-t_w = max(v.x for v in tb) - min(v.x for v in tb)
-t_h = max(v.y for v in tb) - min(v.y for v in tb)
-t_mitte_y = (max(v.y for v in tb) + min(v.y for v in tb)) / 2 - mitte.y
 rueck = kasten('Rueckplatte', t_w + 0.05, t_h + 0.05, 0.03, SCHWARZLACK)
 rueck.parent = rig
 rueck.location = (0, t_mitte_y, -0.026)
 
-# Boden: Schattenfänger auf dem echten Studioboden
-boden = kasten('Boden', 30, 30, 0.002, GRAPHIT, 0.0)
-boden.is_shadow_catcher = True
-boden.location = (0, 0, -0.001)
+# Boden: polierter Studioboden, der die Klappe spiegelt. Zum Rand hin wird
+# er durchsichtig und uebergibt an den fotografierten Boden der HDRI -
+# so gibt es Spiegelungen ohne sichtbare Naht.
+def studioboden():
+    me = bpy.data.meshes.new('Boden')
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=7.0)
+    bm.to_mesh(me)
+    bm.free()
+    m = bpy.data.materials.new('Studioboden')
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    for x in list(n):
+        n.remove(x)
+    out = n.new('ShaderNodeOutputMaterial')
+    pb = n.new('ShaderNodeBsdfPrincipled')
+    pb.inputs['Base Color'].default_value = (0.56, 0.565, 0.58, 1)
+    pb.inputs['Roughness'].default_value = float(ARGS.get('bodenrau', 0.18))
+    pb.inputs['Coat Weight'].default_value = 0.6
+    pb.inputs['Coat Roughness'].default_value = 0.08
+    tr = n.new('ShaderNodeBsdfTransparent')
+    ko = n.new('ShaderNodeTexCoord')
+    gr = n.new('ShaderNodeTexGradient')
+    gr.gradient_type = 'SPHERICAL'
+    ab = n.new('ShaderNodeMapping')
+    ab.inputs['Scale'].default_value = (0.36, 0.36, 1)
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.15
+    ramp.color_ramp.elements[1].position = 0.75
+    mix = n.new('ShaderNodeMixShader')
+    l.new(ko.outputs['Object'], ab.inputs['Vector'])
+    l.new(ab.outputs['Vector'], gr.inputs['Vector'])
+    l.new(gr.outputs['Fac'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], mix.inputs['Fac'])
+    l.new(tr.outputs['BSDF'], mix.inputs[1])
+    l.new(pb.outputs['BSDF'], mix.inputs[2])
+    l.new(mix.outputs['Shader'], out.inputs['Surface'])
+    m.blend_method = 'HASHED'
+    o = bpy.data.objects.new('Boden', me)
+    S.collection.objects.link(o)
+    o.data.materials.append(m)
+    o.location = (0, 0.4, 0.0)
+    return o
+
+
+boden = studioboden()
 # Träger so heben, dass die Rückplatte zwei Zentimeter über dem Boden steht
 rig.location.z = -(t_mitte_y - t_h / 2 - 0.025) + 0.02
 
@@ -371,13 +465,23 @@ for i in range(N):
 # Choreografie der Platten
 for i, p in enumerate(platten):
     jitter = random.randint(-7, 7)
-    # im Innern der Klappe, unsichtbar klein
-    start = Vector((random.uniform(-t_w * .4, t_w * .4), t_mitte_y + random.uniform(-t_h * .4, t_h * .4), -0.01))
-    key(p, 'location', 1, start)
-    key(p, 'scale', 1, (0.001,) * 3)
-    key(p, 'rotation_euler', 1, (0, 0, random.uniform(-.3, .3)))
-    key(p, 'location', T_SCHLAG + 4 + jitter, start)
-    key(p, 'scale', T_SCHLAG + 4 + jitter, (0.001,) * 3)
+    if i < 10:
+        # Vorboten: schweben waehrend der Ankunft weit hinten im Raum, leicht
+        # unscharf - der Raum lebt schon, bevor etwas passiert.
+        fern = Vector((random.uniform(-2.4, 2.4), t_mitte_y + random.uniform(0.2, 1.6), random.uniform(-4.5, -2.5)))
+        key(p, 'location', 1, fern)
+        key(p, 'location', T_SCHLAG, fern + Vector((random.uniform(-.25, .25), random.uniform(.05, .3), 0)))
+        key(p, 'scale', 1, (0.9,) * 3)
+        key(p, 'scale', T_SCHLAG + 4 + jitter, (0.9,) * 3)
+        key(p, 'rotation_euler', 1, (0, random.uniform(-.6, .6), random.uniform(-.1, .1)))
+    else:
+        # im Innern der Klappe, unsichtbar klein
+        start = Vector((random.uniform(-t_w * .4, t_w * .4), t_mitte_y + random.uniform(-t_h * .4, t_h * .4), -0.01))
+        key(p, 'location', 1, start)
+        key(p, 'scale', 1, (0.001,) * 3)
+        key(p, 'rotation_euler', 1, (0, 0, random.uniform(-.3, .3)))
+        key(p, 'location', T_SCHLAG + 4 + jitter, start)
+        key(p, 'scale', T_SCHLAG + 4 + jitter, (0.001,) * 3)
     # Explosion: eine geschwungene Wand aus Clips zwischen Rueckplatte und Tafel.
     # Exploded view heisst Ordnung - die Zufallswolke kommt erst im Schwarm.
     sp, re = i % 24, i // 24
@@ -486,6 +590,7 @@ hauptlicht = lampe('Fuehrung', 'AREA', (-2.4, -2.2, 2.6), ziel, 320, 1.6, (1.0, 
 softbox('Decke', (0.0, -2.6, 3.4), (4.0, 1.4), 5.0, (1.0, 0.98, 0.95))
 softbox('Seite', (3.2, -1.0, 1.4), (0.5, 2.6), 3.0, (0.88, 0.93, 1.0))
 softbox('Fuellung', (-3.0, -2.4, 1.0), (1.8, 1.8), 2.0)
+softbox('Front', (0.6, -4.2, 2.6), (3.2, 1.2), 1.5, (1.0, 0.99, 0.97))
 kante = lampe('Kante', 'AREA', (2.6, 1.4, 1.9), ziel, 160, 0.6, (0.86, 0.92, 1.0))
 blitz = lampe('Blitz', 'AREA', (-1.6, -2.0, 3.2), ziel, 0, 2.5)
 for b, w in ((T_SCHLAG - 1, 0), (T_SCHLAG, 220), (T_SCHLAG + 2, 0)):
@@ -548,8 +653,8 @@ c.track_axis, c.up_axis = 'TRACK_NEGATIVE_Z', 'UP_Y'
 W = 0.72 if not HOCH else 1.18       # Kameraabstand; Hochformat weiter weg
 zm = welt_mitte
 fahrt = (
-    (1,            (-2.0, -3.4, zm.z + 0.45), zm),
-    (T_SCHLAG - 10, (-0.9, -3.0, zm.z + 0.30), zm),
+    (1,            (-2.8, -2.9, zm.z + 0.60), zm + Vector((0, 0, 0.05))),
+    (T_SCHLAG - 10, (0.75, -3.3, zm.z + 0.28), zm),
     (T_SCHLAG + 2,  (-0.45, -2.35, zm.z + 0.22), zm),
     (T_EXPLO,       (2.6, -4.6, zm.z + 0.9), zm + Vector((0.1, -0.5, 0.05))),
     (T_SCHWARM,     (0.55, -1.5, zm.z + 0.15), zm + Vector((0.0, 0.9, 0.05))),
