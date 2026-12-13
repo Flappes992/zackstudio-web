@@ -1,0 +1,59 @@
+name: Video zusammenbauen
+
+# Sammelt die Teil-Artefakte beliebig vieler Render-Läufe ein (ausgefallene
+# Teile werden als eigene kleine Läufe nachgerendert) und kodiert daraus das
+# scrollbare Video. Läuft in der Cloud, weil Siccis Mac keinen Platz für
+# 300 PNGs hat. Ergebnis: Artefakt „video“ mit <name>.mp4 + Kontaktbogen.
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:    { description: "Dateiname ohne Endung, z. B. strecke oder strecke-hoch", default: "strecke" }
+      laeufe:  { description: "Lauf-IDs, durch Leerzeichen getrennt", required: true }
+
+env:
+  E_NAME: ${{ github.event.inputs.name }}
+  E_LAEUFE: ${{ github.event.inputs.laeufe }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Teile aller Läufe laden
+        run: |
+          [[ "$E_NAME" =~ ^[a-z0-9-]+$ ]] || { echo "ungueltiger Name"; exit 1; }
+          mkdir -p bilder
+          for id in $E_LAEUFE; do
+            [[ "$id" =~ ^[0-9]+$ ]] || { echo "ungueltige Lauf-ID: $id"; exit 1; }
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" -p 'teil-*' -D "roh-$id"
+            find "roh-$id" -name 'b*.png' -exec cp -n {} bilder/ \;
+          done
+          ls bilder | wc -l
+      - name: Lücken prüfen
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          da = sorted(int(f.stem[1:]) for f in pathlib.Path("bilder").glob("b*.png"))
+          fehlt = [i for i in range(da[0], da[-1] + 1) if i not in set(da)]
+          print("Bereich", da[0], "bis", da[-1], "- fehlend:", fehlt if fehlt else "keine")
+          sys.exit(1 if fehlt else 0)
+          PY
+      - name: Kodieren
+        run: |
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'bilder/b*.png' \
+            -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+            -x264-params "keyint=5:min-keyint=5:scenecut=0" -movflags +faststart -an "$E_NAME.mp4"
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'bilder/b*.png' \
+            -vf "select='not(mod(n\,25))',scale=480:-1,tile=4x3" -frames:v 1 "$E_NAME-kontaktbogen.png"
+          ls -la "$E_NAME.mp4" "$E_NAME-kontaktbogen.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.event.inputs.name }}
+          path: |
+            ${{ github.event.inputs.name }}.mp4
+            ${{ github.event.inputs.name }}-kontaktbogen.png
+          retention-days: 30
