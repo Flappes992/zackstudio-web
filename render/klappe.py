@@ -300,11 +300,15 @@ z_koerper.parent = rig
 zb = [Vector(v) for v in z_koerper.bound_box]
 z_m = Vector(((max(v.x for v in zb) + min(v.x for v in zb)) / 2, (max(v.y for v in zb) + min(v.y for v in zb)) / 2, 0))
 z_h = max(v.y for v in zb) - min(v.y for v in zb)
-Z_SKAL = 1.3 / z_h                    # 1,3 m hoch
+Z_HOCH = 1.25
+Z_SKAL = Z_HOCH / z_h
+# Das Z steht am Ende auf dem Boden: Mitte = halbe Hoehe plus zwei Zentimeter,
+# in Bau-Koordinaten um die Traegerhoehe bereinigt.
+Z_MITTE_Y = Z_HOCH / 2 + 0.02 - rig.location.z
 z_halter = bpy.data.objects.new('ZHalter', None)
 S.collection.objects.link(z_halter)
 z_halter.parent = rig
-z_halter.location = (0, t_mitte_y + 0.05, 0.3)
+z_halter.location = (0, Z_MITTE_Y, 0.3)
 z_koerper.parent = z_halter
 z_koerper.location = -z_m
 z_koerper.scale = (1, 1, 1)
@@ -330,11 +334,11 @@ def drin(x, y, k):
 
 
 Z_ZIELE = []
-sk = 1.3 / 700.0
+sk = Z_HOCH / 700.0
 for gy in range(150, 850, 42):
     for gx in range(160, 840, 42):
         if drin(gx + 23, gy + 23, Z_PFAD):
-            Z_ZIELE.append(Vector(((gx + 23 - 500) * sk, (500 - (gy + 23)) * sk + t_mitte_y + 0.05, 0.3)))
+            Z_ZIELE.append(Vector(((gx + 21 - 500) * sk, (500 - (gy + 21)) * sk + Z_MITTE_Y, 0.3)))
 random.shuffle(Z_ZIELE)
 
 # ───────────────────────────── Platten: die Clips in der Klappe ────────
@@ -510,8 +514,8 @@ fahrt = (
     (T_SCHLAG + 2,  (-0.45, -2.35, zm.z + 0.22), zm),
     (T_EXPLO,       (2.6, -4.6, zm.z + 0.9), zm + Vector((0.1, -0.5, 0.05))),
     (T_SCHWARM,     (0.55, -1.5, zm.z + 0.15), zm + Vector((0.0, 0.9, 0.05))),
-    (T_ZUSAMMEN,    (0.0, -3.9, zm.z + 0.15), zm + Vector((0, -0.3, 0.1))),
-    (T_STAND,       (0.0, -3.7, zm.z + 0.15), zm + Vector((0, -0.3, 0.1))),
+    (T_ZUSAMMEN,    (0.0, -4.1, 0.75), Vector((0, -0.3, Z_HOCH / 2 + 0.02))),
+    (T_STAND,       (0.0, -3.9, 0.72), Vector((0, -0.3, Z_HOCH / 2 + 0.02))),
 )
 for b, ort, bl in fahrt:
     ort = Vector(ort)
