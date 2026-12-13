@@ -15,6 +15,8 @@ on:
       teile:    { description: "Parallele Teile (max. 20)", default: "20" }
       bilder:   { description: "Bildanzahl der Sequenz", default: "300" }
       extra:    { description: "Weitere Skript-Argumente, z. B. belichtung=0.3 dunst=0.006", default: "" }
+      nur_von:  { description: "Nur diesen Bildbereich rendern: erstes Bild (leer = alle)", default: "" }
+      nur_bis:  { description: "Nur diesen Bildbereich rendern: letztes Bild", default: "" }
 
 env:
   BLENDER: "4.2.23"
@@ -26,6 +28,8 @@ env:
   E_TEILE: ${{ github.event.inputs.teile }}
   E_BILDER: ${{ github.event.inputs.bilder }}
   E_EXTRA: ${{ github.event.inputs.extra }}
+  E_NUR_VON: ${{ github.event.inputs.nur_von }}
+  E_NUR_BIS: ${{ github.event.inputs.nur_bis }}
 
 jobs:
   plan:
@@ -39,8 +43,12 @@ jobs:
           import json, os
           teile = max(1, min(20, int(os.environ["E_TEILE"])))
           bilder = int(os.environ["E_BILDER"])
-          je = -(-bilder // teile)
-          liste = [{"nr": i, "von": i * je + 1, "bis": min(bilder, (i + 1) * je)} for i in range(teile) if i * je + 1 <= bilder]
+          # Optional nur ein Ausschnitt - etwa um ausgefallene Teile nachzurendern
+          a = int(os.environ.get("E_NUR_VON") or 1)
+          b = int(os.environ.get("E_NUR_BIS") or bilder)
+          n = b - a + 1
+          je = -(-n // teile)
+          liste = [{"nr": i, "von": a + i * je, "bis": min(b, a + (i + 1) * je - 1)} for i in range(teile) if a + i * je <= b]
           print("matrix=" + json.dumps({"teil": liste}))
           PY
 
