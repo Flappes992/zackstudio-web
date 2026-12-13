@@ -485,7 +485,7 @@ hauptlicht = lampe('Fuehrung', 'AREA', (-2.4, -2.2, 2.6), ziel, 320, 1.6, (1.0, 
 # Spiegel-Softboxen: breite Decke oben vorn (der helle Streifen im Chrom), schmale Kante seitlich
 softbox('Decke', (0.0, -2.6, 3.4), (4.0, 1.4), 5.0, (1.0, 0.98, 0.95))
 softbox('Seite', (3.2, -1.0, 1.4), (0.5, 2.6), 3.0, (0.88, 0.93, 1.0))
-softbox('Fuellung', (-3.0, -2.4, 1.0), (1.6, 1.6), 1.2)
+softbox('Fuellung', (-3.0, -2.4, 1.0), (1.8, 1.8), 2.0)
 kante = lampe('Kante', 'AREA', (2.6, 1.4, 1.9), ziel, 160, 0.6, (0.86, 0.92, 1.0))
 blitz = lampe('Blitz', 'AREA', (-1.6, -2.0, 3.2), ziel, 0, 2.5)
 for b, w in ((T_SCHLAG - 1, 0), (T_SCHLAG, 220), (T_SCHLAG + 2, 0)):
@@ -527,8 +527,9 @@ def staub(name, n, box, radius, staerke):
     return o
 
 
-staub('StaubNah', 160, ((-2.2, 2.2), (-3.4, -0.6), (0.05, 2.4)), 0.0022, 4.0)
-staub('StaubFern', 260, ((-3.5, 3.5), (-0.6, 2.5), (0.05, 3.0)), 0.0030, 2.5)
+# Leise: Staub ist fast unsichtbar, bis er ins Licht kommt. Zu hell wird er Schnee.
+staub('StaubNah', 90, ((-2.2, 2.2), (-3.4, -0.6), (0.05, 2.4)), 0.0014, 0.9)
+staub('StaubFern', 140, ((-3.5, 3.5), (-0.6, 2.5), (0.1, 3.0)), 0.0018, 0.55)
 
 # ───────────────────────────── Kamera ──────────────────────────────────
 cam_d = bpy.data.cameras.new('Kamera')
