@@ -68,6 +68,11 @@ const elLaden = document.getElementById('laden');
    genau der Fehler, den die Echtzeitfassung auf dem Handy hatte. */
 const hoch = innerWidth / innerHeight < .9;
 elFilm.src = hoch ? 'strecke-hoch.mp4' : 'strecke.mp4';
+/* Solange nur eine Fassung gerendert ist, faellt die andere darauf zurueck. */
+elFilm.addEventListener('error', () => {
+  if (!elFilm.dataset.ersatz) { elFilm.dataset.ersatz = '1';
+    elFilm.src = hoch ? 'strecke.mp4' : 'strecke-hoch.mp4'; elFilm.load(); }
+}, { once: false });
 
 const SCHNITT = .952;          // ab hier uebernimmt das Outro
 let dauer = 10.6, ziel = 0, ist = 0, laeuft = false;
