@@ -53,6 +53,31 @@ Partikel/Dunst im Licht · Blitzschnitt · Chrom mit echten Spiegelungen.
 3. Workflow `render.yml`: Teile von/bis, Artefakte einsammeln, ffmpeg.
 4. Seite `web/`: Scroll-Scrub (schon gebaut), Outro-Schnitt (schon gebaut).
 
+## Die Seite unter dem Helden — erster Vorschlag (13.12.2026)
+
+Grundsatz: **Die ganze Seite spielt im selben Studio.** Der fotografierte Raum
+des Helden läuft als Hintergrund weiter (Parallaxe beim Scrollen), Text steht
+sparsam in der Didone (Bodoni Moda), Beschriftungen in Mono. Chrom nur für
+Dinge, die man anfassen kann. Das gravierte Z ersetzt Nummerierungen und
+Trennlinien. Viel Luft.
+
+| # | Abschnitt | Was man sieht | Text (gesamt) |
+|---|---|---|---|
+| 1 | **Die Klappe** | Scroll-Sequenz, endet mit dem stehenden Z | keiner |
+| 2 | **Vorher / Nachher** | Ein Roh-Take der Agentur links, der fertige Short rechts — ein Regler, den man zieht. Der stärkste Beweis, den es gibt: die Leistung in einer Geste. | „Rohmaterial" · „Fertig" |
+| 3 | **Drei Stationen** | Drei Chromplatten im Raum (Exploded-View-Motiv aus dem Helden), je ein Wort und eine Zeile | „Material — Sie senden den Rohschnitt, wir übernehmen den Rest." · „Schnitt — In Ihrem Stil. Unter Ihrem Namen." · „Ausspielung — Fertig für jede Plattform, im Takt Ihrer Kunden." |
+| 4 | **Referenzen** | Bild-Akkordeon: sechs bis acht Hochformat-Paneele, die sich beim Zeigen öffnen und abspielen. Kein Raster. | Kundenname je Paneel |
+| 5 | **Für Agenturen** | Eine Aussage, ein Chromknopf, der dem Cursor folgt | „Günstiger als Ihr eigener Cutter." · eine Zeile zu Kapazität unter dem eigenen Namen · „Gespräch anfragen" |
+| 6 | Fuß | Impressum, Datenschutz, Kontakt | minimal |
+
+Regeln bleiben: keine Preise, kein Wort über KI, kein Wort über repetitive
+Stile. Abschnitt 2 und 4 brauchen echtes Kundenmaterial — bis dahin eigene
+Referenzclips als Platzhalter.
+
+Warum diese Reihenfolge: erst Gefühl (1), dann Beweis (2), dann Verständnis
+(3), dann Vertrauen (4), dann Handlung (5). Jeder Abschnitt ein Bild, kein
+Abschnitt braucht Erklärung.
+
 ## Inhaltliche Regeln (unverändert)
 
 Keine Preise. Kein Wort über KI. Kein Wort über repetitive Schnittstile.
