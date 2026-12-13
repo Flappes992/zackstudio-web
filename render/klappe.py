@@ -492,6 +492,44 @@ for b, w in ((T_SCHLAG - 1, 0), (T_SCHLAG, 220), (T_SCHLAG + 2, 0)):
     blitz.data.energy = w
     blitz.data.keyframe_insert(data_path='energy', frame=b)
 
+# ───────────────────────────── Staub im Licht ─────────────────────────
+# Zwei Wolken winziger Kugeln, eine nah, eine fern. Mit Tiefenschaerfe werden
+# die nahen zu Lichtkreisen - das ist der "teure" Blick durch eine echte Linse.
+def staub(name, n, box, radius, staerke):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    for _ in range(n):
+        r = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=radius * random.uniform(.6, 1.4))
+        ort = Vector((random.uniform(*box[0]), random.uniform(*box[1]), random.uniform(*box[2])))
+        bmesh.ops.translate(bm, vec=ort, verts=r['verts'])
+    bm.to_mesh(me)
+    bm.free()
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n_ = m.node_tree.nodes
+    for x in list(n_):
+        n_.remove(x)
+    em = n_.new('ShaderNodeEmission')
+    em.inputs['Strength'].default_value = staerke
+    em.inputs['Color'].default_value = (1.0, 0.96, 0.9, 1)
+    out = n_.new('ShaderNodeOutputMaterial')
+    m.node_tree.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    o = bpy.data.objects.new(name, me)
+    S.collection.objects.link(o)
+    o.data.materials.append(m)
+    o.visible_shadow = False
+    # langsames Treiben ueber die ganze Sequenz
+    key(o, 'location', 1, (0, 0, 0))
+    key(o, 'location', BILDER, (random.uniform(-.12, .12), random.uniform(-.1, .1), random.uniform(-.06, -.02)))
+    key(o, 'rotation_euler', 1, (0, 0, 0))
+    key(o, 'rotation_euler', BILDER, (0, 0, random.uniform(-.04, .04)))
+    kurven(o, 'LINEAR')
+    return o
+
+
+staub('StaubNah', 160, ((-2.2, 2.2), (-3.4, -0.6), (0.05, 2.4)), 0.0022, 4.0)
+staub('StaubFern', 260, ((-3.5, 3.5), (-0.6, 2.5), (0.05, 3.0)), 0.0030, 2.5)
+
 # ───────────────────────────── Kamera ──────────────────────────────────
 cam_d = bpy.data.cameras.new('Kamera')
 cam_d.lens = 40 if not HOCH else 30
@@ -524,6 +562,12 @@ for b, ort, bl in fahrt:
     key(ziel, 'location', b, bl)
 kurven(cam)
 kurven(ziel)
+# Ruck beim Schlag: die Kamera zuckt zwei Bilder lang, dann steht sie wieder
+S.frame_set(T_SCHLAG + 2)
+ruhe = cam.location.copy()
+for b, dx, dz in ((T_SCHLAG, 0, 0), (T_SCHLAG + 1, .018, -.012), (T_SCHLAG + 2, -.010, .008), (T_SCHLAG + 4, 0, 0)):
+    S.frame_set(b)
+    key(cam, 'location', b, cam.location + Vector((dx, 0, dz)))
 
 # ───────────────────────────── Rendern ─────────────────────────────────
 if 'bilder' in ARGS:

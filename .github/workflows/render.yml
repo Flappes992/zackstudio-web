@@ -44,8 +44,42 @@ jobs:
           print("matrix=" + json.dumps({"teil": liste}))
           PY
 
+  vorbereiten:
+    # Laedt Blender und HDR genau einmal in den Cache. Zwanzig parallele
+    # Downloads derselben Datei beantwortete download.blender.org mit 403.
+    runs-on: ubuntu-24.04
+    steps:
+      - id: bl
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER }}-linux-x64
+      - if: steps.bl.outputs.cache-hit != 'true'
+        name: Blender laden (mit Ausweichspiegeln)
+        run: |
+          mkdir -p ~/blender
+          for url in "https://download.blender.org/release/Blender4.2/blender-${BLENDER}-linux-x64.tar.xz" \
+                     "https://mirrors.dotsrc.org/blender/blender-release/Blender4.2/blender-${BLENDER}-linux-x64.tar.xz" \
+                     "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER}-linux-x64.tar.xz"; do
+            for v in 1 2 3; do
+              if curl -fsSL --retry 2 "$url" -o /tmp/blender.tar.xz; then break 2; fi
+              sleep $((v * 20))
+            done
+          done
+          tar -xJf /tmp/blender.tar.xz -C ~/blender --strip-components=1
+          ~/blender/blender --version | head -1
+      - id: hdr
+        uses: actions/cache@v4
+        with:
+          path: hdri/ferndale_studio_01_4k.hdr
+          key: hdr-ferndale-4k
+      - if: steps.hdr.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p hdri
+          curl -fsSL --retry 5 --retry-delay 10 -o hdri/ferndale_studio_01_4k.hdr "$HDR_URL"
+
   teil:
-    needs: plan
+    needs: [plan, vorbereiten]
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
@@ -61,24 +95,32 @@ jobs:
           path: ~/blender
           key: blender-${{ env.BLENDER }}-linux-x64
 
-      - name: Blender laden
+      - name: Blender laden (Notnagel, falls der Cache fehlt)
         if: steps.bl.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/blender
-          curl -fsSL "https://download.blender.org/release/Blender4.2/blender-${BLENDER}-linux-x64.tar.xz" | tar -xJ -C ~/blender --strip-components=1
+          for url in "https://mirrors.dotsrc.org/blender/blender-release/Blender4.2/blender-${BLENDER}-linux-x64.tar.xz" \
+                     "https://download.blender.org/release/Blender4.2/blender-${BLENDER}-linux-x64.tar.xz"; do
+            for v in 1 2 3; do
+              if curl -fsSL --retry 2 "$url" -o /tmp/blender.tar.xz; then break 2; fi
+              sleep $((v * 30))
+            done
+          done
+          tar -xJf /tmp/blender.tar.xz -C ~/blender --strip-components=1
 
       - name: Studio-HDR aus dem Zwischenspeicher
         id: hdr
         uses: actions/cache@v4
         with:
-          path: render/hdri/ferndale_studio_01_4k.hdr
+          path: hdri/ferndale_studio_01_4k.hdr
           key: hdr-ferndale-4k
 
-      - name: Studio-HDR laden (Poly Haven, CC0)
+      - name: Studio-HDR laden (Notnagel)
         if: steps.hdr.outputs.cache-hit != 'true'
         run: |
-          mkdir -p render/hdri
-          curl -fsSL -o render/hdri/ferndale_studio_01_4k.hdr "$HDR_URL"
+          mkdir -p hdri
+          curl -fsSL --retry 5 --retry-delay 10 -o hdri/ferndale_studio_01_4k.hdr "$HDR_URL"
+      - run: mkdir -p render/hdri && cp hdri/ferndale_studio_01_4k.hdr render/hdri/
 
       - name: Systembibliotheken für Blender ohne Bildschirm
         run: |
