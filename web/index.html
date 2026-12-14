@@ -51,8 +51,8 @@ img{max-width:100%}
 .vorhang{position:absolute;inset:0;z-index:5;pointer-events:none;
   background:linear-gradient(180deg,rgba(5,6,10,.42) 0%,rgba(5,6,10,0) 32%,rgba(5,6,10,0) 48%,rgba(5,6,10,.82) 100%)}
 .dunkel{position:absolute;inset:0;z-index:6;pointer-events:none;background:#07080c;opacity:0}
-.titel{position:absolute;inset:0;z-index:7;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
-.titel.da{opacity:1}
+.vorspann{position:absolute;inset:0;z-index:7;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.vorspann.da{opacity:1}
 /* Mit Vorspann traegt die gerenderte Chromschrift den Satz; die HTML-Fassung bleibt fuer Leser ohne Bilder */
 .mit-titel .start h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
 .mit-titel .start .strich{display:none}
@@ -85,7 +85,7 @@ img{max-width:100%}
 /* ── Laden ────────────────────────────────────────────────────────────── */
 .laden{position:fixed;inset:0;z-index:40;background:var(--nacht);display:grid;place-items:center;
   transition:opacity .9s ease}
-.laden.weg{opacity:0;pointer-events:none}
+.laden.fort{opacity:0;pointer-events:none}
 .laden i{display:block;width:min(42vw,240px);height:1px;background:rgba(233,235,241,.16);position:relative}
 .laden i::after{content:'';position:absolute;inset:0;width:var(--f,0%);background:var(--chrom);transition:width .25s linear}
 
@@ -224,7 +224,7 @@ footer nav a:hover{color:var(--chrom)}
   <video class="outro" id="outro" muted playsinline preload="auto" src="abspann.mp4" disablepictureinpicture disableremoteplayback></video>
   <div class="vorhang" id="vorhang"></div>
   <div class="dunkel" id="dunkel"></div>
-  <canvas class="titel" id="titel" aria-hidden="true"></canvas>
+  <canvas class="vorspann" id="titel" aria-hidden="true"></canvas>
   <div class="schleier"></div>
 </div>
 
@@ -665,7 +665,7 @@ function schleife(now) {
     const i = titelStand(now || performance.now(), p);
     if (i >= 0) titelZeichnen(i);
     const soll = titel.bereit ? .58 * (1 - glatt(klemm((p - (P_TITEL - .035)) / .045))) : 0;
-    titel.dunkel += (soll - titel.dunkel) * .08;
+    titel.dunkel += (soll - titel.dunkel) * .25;
     elDunkel.style.opacity = titel.dunkel.toFixed(3);
   }
 
@@ -701,7 +701,7 @@ function los() {
   if (elFilm.duration) dauer = elFilm.duration;
   elFilm.play().then(() => elFilm.pause()).catch(() => {});
   requestAnimationFrame(schleife);
-  setTimeout(() => elLaden.classList.add('weg'), 320);
+  setTimeout(() => elLaden.classList.add('fort'), 320);
 }
 /* Bilderfolge sofort anfordern; wer zuerst da ist (Film oder grobe Folge), oeffnet den Vorhang. */
 let folgeBereitOk = () => {};
