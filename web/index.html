@@ -386,7 +386,7 @@ function naechstes() {
     .then((bm) => {
       folge.bilder[i] = bm; folge.fertig++;
       if (!folge.bereit && folge.fertig >= Math.ceil(folge.n / 8)) {
-        folge.bereit = true; elBuehne.classList.add('scharf'); zuletzt = -1;
+        folge.bereit = true; elBuehne.classList.add('scharf'); zuletzt = -1; folgeBereitOk();
       }
     })
     .catch(() => {})
@@ -502,19 +502,25 @@ function schleife() {
   glasStellen(p);
 }
 
-let stand = 0;
+let stand = 0, gestartet = false;
 const tick = setInterval(() => { stand = Math.min(94, stand + 7); elBalken.style.setProperty('--f', stand + '%'); }, 70);
 function los() {
+  if (gestartet) return; gestartet = true;
   clearInterval(tick);
   elBalken.style.setProperty('--f', '100%');
   if (elFilm.duration) dauer = elFilm.duration;
   elFilm.play().then(() => elFilm.pause()).catch(() => {});
   requestAnimationFrame(schleife);
   setTimeout(() => elLaden.classList.add('weg'), 320);
-  folgeStarten();
 }
+/* Bilderfolge sofort anfordern; wer zuerst da ist (Film oder grobe Folge), oeffnet den Vorhang. */
+let folgeBereitOk = () => {};
+const folgeBereit = new Promise((ok) => { folgeBereitOk = ok; });
+elFilm.addEventListener('loadedmetadata', () => { if (elFilm.duration) dauer = elFilm.duration; });
+folgeStarten();
 Promise.race([
   new Promise((ok) => elFilm.addEventListener('canplaythrough', ok, { once: true })),
+  folgeBereit,
   new Promise((ok) => setTimeout(ok, 9000)),
 ]).then(los);
 </script>
