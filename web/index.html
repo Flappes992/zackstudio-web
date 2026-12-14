@@ -1,139 +1,522 @@
-<title>Zack Studio</title>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zack Studio · Shortform-Videos in Serie</title>
+<meta name="description" content="Zack Studio schneidet Shortform-Videos in Serie für Social-Media-Agenturen. Unter Ihrem Namen, in Ihrem Stil, im Takt Ihrer Kunden.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Zack Studio">
+<meta property="og:description" content="Shortform-Videos in Serie. Schnitt für Agenturen, unter Ihrem Namen.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zackstudio.eu/og.png">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="z.png">
+<link rel="apple-touch-icon" href="og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--nacht:#05060a;--chrom:#e9ebf1}
+:root{
+  --nacht:#05060a; --chrom:#e9ebf1; --grau:#8d909b; --linie:rgba(233,235,241,.14);
+  --didone:"Bodoni Moda",Didot,"Playfair Display",Georgia,serif;
+  --clean:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --weg:900vh;
+}
 *{box-sizing:border-box}
-html{background:var(--nacht)}
-body{margin:0;background:var(--nacht);overflow-x:hidden}
+html{background:var(--nacht);scroll-behavior:auto}
+body{margin:0;background:var(--nacht);color:var(--chrom);font-family:var(--clean);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%}
 
-/* Der Scrollweg steuert nur eine Sache: die Zeitmarke im Film. */
-.weg{height:900vh}
+/* ── Bühne: Film oder Bilderfolge, fest im Hintergrund ───────────────── */
+.buehne{position:fixed;inset:0;z-index:1;background:#000}
+.film,.leinwand,.outro{position:absolute;inset:0;width:100%;height:100%;display:block}
+.film{object-fit:cover;background:#000}
+.leinwand{opacity:0;transition:opacity .5s ease}
+.buehne.scharf .leinwand{opacity:1}
+.buehne.scharf .film{opacity:0}
+.outro{object-fit:contain;background:#000;opacity:0;pointer-events:none;z-index:3}
+/* Nach dem Helden bleibt die Bühne stehen, wird aber ruhig */
+.schleier{position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 10%,rgba(5,6,10,.78) 0%,rgba(5,6,10,.9) 55%,rgba(5,6,10,.97) 100%);
+  opacity:0;transition:opacity .8s ease}
+.buehne.ruhig .schleier{opacity:1}
+.buehne.ruhig .leinwand,.buehne.ruhig .film{filter:blur(6px) saturate(.6);transform:scale(1.04)}
 
-.film,.outro{position:fixed;inset:0;width:100%;height:100%;
-  object-fit:cover;background:#000;display:block}
-.film{z-index:1}
-/* Das Outro ist 9:16. Auf Breitbild wuerde `cover` es so stark
-   vergroessern, dass nur ein Mittelstreifen bleibt - `contain` laesst es
-   ganz stehen, die schwarzen Raender gehen in der Seite auf. */
-.outro{z-index:2;object-fit:contain;opacity:0;pointer-events:none}
+/* ── Kopf ─────────────────────────────────────────────────────────────── */
+.kopf{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;
+  justify-content:space-between;padding:22px clamp(18px,3vw,40px);pointer-events:none}
+.kopf > *{pointer-events:auto}
+.marke img{width:clamp(78px,8vw,110px);height:auto;display:block}
+.kopf .kontakt{font:500 11px/1 var(--clean);letter-spacing:.26em;text-transform:uppercase;
+  color:var(--grau);text-decoration:none;padding:12px 16px;border:1px solid var(--linie);
+  border-radius:999px;background:rgba(5,6,10,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:color .25s,border-color .25s}
+.kopf .kontakt:hover{color:var(--chrom);border-color:rgba(233,235,241,.5)}
 
-.spur{position:fixed;left:0;bottom:0;height:1px;width:100%;
-  background:rgba(233,235,241,.10);z-index:5}
-.spur i{display:block;height:100%;width:0;background:var(--chrom)}
-
-.laden{position:fixed;inset:0;z-index:9;background:var(--nacht);
-  display:grid;place-items:center;transition:opacity .9s ease}
+/* ── Laden ────────────────────────────────────────────────────────────── */
+.laden{position:fixed;inset:0;z-index:40;background:var(--nacht);display:grid;place-items:center;
+  transition:opacity .9s ease}
 .laden.weg{opacity:0;pointer-events:none}
-.laden i{display:block;width:min(42vw,240px);height:1px;
-  background:rgba(233,235,241,.16);position:relative}
-.laden i::after{content:'';position:absolute;inset:0;width:var(--f,0%);
-  background:var(--chrom);transition:width .25s linear}
+.laden i{display:block;width:min(42vw,240px);height:1px;background:rgba(233,235,241,.16);position:relative}
+.laden i::after{content:'';position:absolute;inset:0;width:var(--f,0%);background:var(--chrom);transition:width .25s linear}
 
-.hinweis{position:fixed;left:0;right:0;bottom:7vh;z-index:6;text-align:center;
-  color:#5a5e6b;font:12px/1.8 ui-monospace,monospace;letter-spacing:.22em;
-  opacity:0;transition:opacity .4s ease;pointer-events:none}
+/* ── Scrollweg und Spur ───────────────────────────────────────────────── */
+.weg{height:var(--weg);position:relative;z-index:2}
+.spur{position:fixed;left:0;bottom:0;height:1px;width:100%;background:rgba(233,235,241,.10);z-index:21}
+.spur i{display:block;height:100%;width:0;background:var(--chrom)}
+.hinweis{position:fixed;left:0;right:0;bottom:6vh;z-index:21;text-align:center;color:var(--grau);
+  font:11px/1.8 var(--mono);letter-spacing:.3em;text-transform:uppercase;transition:opacity .5s;pointer-events:none}
+
+/* ── Glas im Raum ─────────────────────────────────────────────────────── */
+.raum{position:fixed;inset:0;z-index:10;perspective:1400px;perspective-origin:50% 50%;
+  pointer-events:none;overflow:hidden}
+.glas{position:absolute;transform-style:preserve-3d;will-change:transform,opacity,filter;
+  opacity:0;pointer-events:none}
+.glas.aktiv{pointer-events:auto}
+.tafel{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 60%,rgba(255,255,255,.07));
+  border:1px solid rgba(255,255,255,.18);border-radius:22px;
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06);
+  padding:clamp(22px,2.6vw,38px) clamp(24px,3vw,44px);color:var(--chrom);position:relative;overflow:hidden}
+.tafel::before{content:'';position:absolute;inset:-40% -20% auto -20%;height:60%;pointer-events:none;
+  background:radial-gradient(60% 60% at 30% 30%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+.tafel::after{content:'';position:absolute;left:8%;right:8%;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0))}
+.tafel .k{font:500 10px/1 var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--grau);margin:0 0 14px}
+.tafel h2,.tafel h1{font-family:var(--didone);font-weight:700;margin:0;letter-spacing:-.005em;text-wrap:balance}
+.tafel h1{font-size:clamp(34px,4.6vw,64px);line-height:1.02}
+.tafel h2{font-size:clamp(26px,3vw,42px);line-height:1.08}
+.tafel p{margin:14px 0 0;font:400 clamp(14px,1.15vw,17px)/1.55 var(--clean);color:#c9ccd6;max-width:34ch}
+
+/* Das Wort beim Zuschlagen */
+.zack{position:absolute;left:50%;top:71%;transform:translate(-50%,-50%);
+  font:700 clamp(72px,14vw,210px)/1 var(--didone);letter-spacing:-.01em;
+  background:linear-gradient(180deg,#2b2e37 0%,#0a0b10 45%,#3a3e49 52%,#05060a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 18px 40px rgba(0,0,0,.35));
+  opacity:0;will-change:opacity,transform}
+
+/* Knopf, der dem Zeiger folgt */
+.knopf{display:inline-flex;align-items:center;gap:14px;margin-top:22px;padding:16px 24px;border-radius:999px;
+  text-decoration:none;font:500 13px/1 var(--clean);letter-spacing:.18em;text-transform:uppercase;color:#0b0c12;
+  background:linear-gradient(135deg,#ffffff,#d9dce5 55%,#f4f5f9);
+  box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .18s ease-out,box-shadow .25s;will-change:transform}
+.knopf:hover{box-shadow:0 16px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+.knopf svg{width:16px;height:16px;transition:transform .25s}
+.knopf:hover svg{transform:translateX(4px)}
+.nebenzeile{display:block;margin-top:14px;font:400 12px/1.6 var(--mono);letter-spacing:.08em;color:var(--grau)}
+.nebenzeile a{text-decoration:none;border-bottom:1px solid var(--linie)}
+.nebenzeile a:hover{color:var(--chrom)}
+
+/* ── Seite unter dem Helden ───────────────────────────────────────────── */
+.seite{position:relative;z-index:12;padding:16vh 0 0;perspective:1400px}
+.abschnitt{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px) clamp(90px,14vh,160px)}
+.ueber{font:500 10px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:var(--grau);margin:0 0 18px}
+.titel{font:700 clamp(32px,4.4vw,60px)/1.05 var(--didone);margin:0 0 clamp(28px,4vh,48px);max-width:16ch;text-wrap:balance;letter-spacing:-.005em}
+.reihe{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8vw,24px);transform-style:preserve-3d}
+.karte{transform-style:preserve-3d;will-change:transform,opacity;opacity:0;transform:translateY(40px) rotateX(10deg)}
+.karte.da{opacity:1;transform:none;transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .9s ease}
+.karte:nth-child(2).da{transition-delay:.12s}.karte:nth-child(3).da{transition-delay:.24s}
+.karte .tafel{height:100%}
+.karte .nr{font:500 11px/1 var(--mono);letter-spacing:.3em;color:var(--grau);margin:0 0 26px}
+.karte h3{font:700 clamp(22px,2.1vw,30px)/1.1 var(--didone);margin:0 0 12px}
+.karte p{margin:0;font:400 15px/1.6 var(--clean);color:#c9ccd6}
+.breit{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(14px,1.8vw,24px);align-items:stretch}
+.tafel p.zitat{font:700 clamp(30px,3.6vw,50px)/1.1 var(--didone);margin:0;max-width:none;color:var(--chrom);text-wrap:balance}
+.breit .karte .tafel{display:flex;flex-direction:column;justify-content:center}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.liste li{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;font:400 15px/1.55 var(--clean);color:#c9ccd6;
+  padding:14px 0;border-top:1px solid var(--linie)}
+.liste li:last-child{border-bottom:1px solid var(--linie)}
+.liste li b{font:500 15px/1.4 var(--clean);color:var(--chrom);display:block}
+.liste svg{width:22px;height:22px;opacity:.85;margin-top:2px}
+.kontaktfeld{text-align:center}
+.kontaktfeld .tafel{padding:clamp(40px,6vw,72px) clamp(24px,5vw,64px)}
+.kontaktfeld h2{font-size:clamp(32px,4.6vw,62px)}
+.kontaktfeld p{margin-left:auto;margin-right:auto}
+.kontaktfeld .nebenzeile{font-size:13px}
+.kontaktfeld .nebenzeile a{margin:0 10px}
+
+footer{position:relative;z-index:12;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;
+  max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px) 40px;color:var(--grau);font:400 12px/1.6 var(--clean)}
+footer nav a{text-decoration:none;margin-right:18px;color:var(--grau)}
+footer nav a:hover{color:var(--chrom)}
+
+/* ── Handy ────────────────────────────────────────────────────────────── */
+@media (max-width:860px){
+  .reihe,.breit{grid-template-columns:1fr}
+  .tafel{border-radius:18px;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+  .tafel p{max-width:none}
+  .kopf .kontakt{display:none}
+  .hinweis{bottom:5vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .karte,.karte.da{transition:none;transform:none;opacity:1}
+  .knopf,.knopf svg{transition:none}
+}
 </style>
+</head>
+<body>
 
-<div class="laden" id="laden"><i id="balken"></i></div>
-<video class="film" id="film" muted playsinline preload="auto"
-       disablepictureinpicture disableremoteplayback></video>
-<video class="outro" id="outro" muted playsinline preload="auto"
-       src="abspann.mp4" disablepictureinpicture disableremoteplayback></video>
-<div class="spur"><i id="spur"></i></div>
-<div class="weg"></div>
+<div class="laden" id="laden" aria-hidden="true"><i id="balken"></i></div>
+
+<div class="buehne" id="buehne">
+  <video class="film" id="film" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <canvas class="leinwand" id="leinwand" aria-hidden="true"></canvas>
+  <video class="outro" id="outro" muted playsinline preload="auto" src="abspann.mp4" disablepictureinpicture disableremoteplayback></video>
+  <div class="schleier"></div>
+</div>
+
+<header class="kopf">
+  <a class="marke" href="/" aria-label="Zack Studio"><img src="zack-chrom.png" alt="Zack" width="110" height="38"></a>
+  <a class="kontakt" href="#kontakt">Gespräch anfragen</a>
+</header>
+
+<!-- Glasflächen, die aus dem Raum kommen. Jede hat ein Fenster auf dem Scrollweg (data-von/data-bis in Anteilen). -->
+<div class="raum" id="raum">
+  <div class="zack" id="zack" aria-hidden="true">ZACK</div>
+
+  <section class="glas" data-von=".035" data-bis=".185" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(540px,86vw)" data-seite="-1">
+    <div class="tafel">
+      <p class="k">Zack Studio</p>
+      <h1>Shortform-Videos in&nbsp;Serie.</h1>
+      <p>Schnitt für Social-Media-Agenturen. Unter Ihrem Namen, in Ihrem Stil, im Takt Ihrer Kunden.</p>
+    </div>
+  </section>
+
+  <section class="glas" data-von=".26" data-bis=".38" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(380px,84vw)" data-seite="-1">
+    <div class="tafel">
+      <p class="k">01 · Material</p>
+      <h2>Sie senden den Rohschnitt.</h2>
+      <p>Podcasts, Interviews, Keynotes, Drehtage. Alles, was Ihre Kunden ohnehin produzieren.</p>
+    </div>
+  </section>
+  <section class="glas" data-von=".345" data-bis=".465" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(380px,84vw)" data-seite="0">
+    <div class="tafel">
+      <p class="k">02 · Schnitt</p>
+      <h2>Wir schneiden in Serie.</h2>
+      <p>Hook, Untertitel, Rhythmus, Farbe. Jeder Clip nach Ihrer Vorgabe, keiner sieht nach uns aus.</p>
+    </div>
+  </section>
+  <section class="glas" data-von=".43" data-bis=".55" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(380px,84vw)" data-seite="1">
+    <div class="tafel">
+      <p class="k">03 · Ausspielung</p>
+      <h2>Fertig für jede Plattform.</h2>
+      <p>Hochformat, Querformat, Quadrat. Benannt, sortiert, pünktlich im Postfach.</p>
+    </div>
+  </section>
+
+  <section class="glas" data-von=".56" data-bis=".73" data-x="50" data-y="50" data-w="min(620px,88vw)" data-seite="0">
+    <div class="tafel" style="text-align:center">
+      <p class="k">Kapazität</p>
+      <h2>Zehn Clips im Monat oder hundert.</h2>
+      <p style="margin-left:auto;margin-right:auto">Gleicher Look, gleiche Ansprechperson, gleicher Liefertakt. Sie nehmen Aufträge an, ohne jemanden einzustellen.</p>
+    </div>
+  </section>
+
+  <section class="glas" data-von=".78" data-bis=".935" data-x="50" data-y="50" data-w="min(640px,88vw)" data-seite="0">
+    <div class="tafel" style="text-align:center">
+      <p class="k">Für Agenturen</p>
+      <h2>Günstiger als Ihr eigener Cutter.</h2>
+      <p style="margin-left:auto;margin-right:auto">Ein Gespräch, ein Probeclip aus Ihrem Material, dann die Serie.</p>
+      <a class="knopf magnet" href="#kontakt">Gespräch anfragen
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+</div>
+
+<div class="weg" id="weg"></div>
+<div class="spur" aria-hidden="true"><i id="spur"></i></div>
+<div class="hinweis" id="hinweis" aria-hidden="true">Scrollen</div>
+
+<main class="seite" id="seite">
+  <section class="abschnitt" id="ablauf">
+    <p class="ueber">So läuft es</p>
+    <h2 class="titel">Drei Schritte, dann läuft die Serie.</h2>
+    <div class="reihe">
+      <article class="karte"><div class="tafel">
+        <p class="nr">01</p><h3>Gespräch</h3>
+        <p>Dreißig Minuten. Wir klären Formate, Stil, Umfang und Takt. Sie bekommen eine klare Aussage, keine Präsentation.</p>
+      </div></article>
+      <article class="karte"><div class="tafel">
+        <p class="nr">02</p><h3>Probeclip</h3>
+        <p>Aus Ihrem Material, in Ihrem Stil. Sie sehen, was Sie bekommen, bevor Sie sich entscheiden.</p>
+      </div></article>
+      <article class="karte"><div class="tafel">
+        <p class="nr">03</p><h3>Serie</h3>
+        <p>Feste Liefertermine, kurze Wege, eine Ansprechperson. Sie geben weiter, wir liefern. Ihr Kunde sieht Ihren Namen.</p>
+      </div></article>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="fuer-wen">
+    <div class="breit">
+      <div class="karte"><div class="tafel">
+        <p class="k">Für wen</p>
+        <p class="zitat">Für alle, die mehr Shortform versprochen haben, als ein Team schneiden kann.</p>
+      </div></div>
+      <div class="karte"><div class="tafel">
+        <ul class="liste">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span><b>Social-Media-Agenturen</b>Mehr Kunden annehmen, ohne die eigene Postproduktion zu vergrößern.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span><b>Content-Teams</b>Wöchentlicher Ausstoß in gleichbleibender Qualität, auch in vollen Wochen.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg><span><b>Podcast-Produktionen</b>Aus jeder Folge eine Serie von Clips, fertig für alle Kanäle.</span></li>
+        </ul>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="abschnitt kontaktfeld" id="kontakt">
+    <div class="karte"><div class="tafel">
+      <p class="k">Kontakt</p>
+      <h2>Lassen Sie uns kurz sprechen.</h2>
+      <p>Schreiben Sie uns, was Ihre Kunden brauchen. Wir melden uns mit einem Termin und einem Vorschlag für den Probeclip.</p>
+      <a class="knopf magnet" href="mailto:hallo@zackstudio.eu?subject=Gespr%C3%A4ch%20anfragen">hallo@zackstudio.eu
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <span class="nebenzeile"><a href="tel:+491743655327">+49 1743 655327</a> · Zack Studio, Deutschland</span>
+    </div></div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Zack Studio · Silvio Castronovo Medien</span>
+  <nav><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"
   integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm"
   crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 /* ──────────────────────────────────────────────────────────────────────
-   Zack Studio — „Die Klappe", abgespielt
+   Zack Studio — „Die Klappe", abgespielt, mit Glas im Raum
 
-   Die Bilder entstehen nicht im Browser. Sie kommen aus Blender/Cycles
-   (render/klappe.py), gerendert in der Cloud; das Scrollen setzt nur noch
-   die Zeitmarke. Querformat strecke.mp4, Hochformat strecke-hoch.mp4.
-
-   Jedes Bild ist ein Schluesselbild, damit das Springen verzoegerungs-
-   frei ist; bei normalem Abstand muesste der Dekoder bis zum letzten
-   Schluesselbild zurueck und das Scrollen haengt sichtbar nach.
+   Bilder kommen aus Blender/Cycles (render/klappe.py), gerendert in der
+   Cloud. Zwei Wege, sie zu zeigen:
+   1. Film (strecke.mp4 / strecke-hoch.mp4): sofort da, aber beim
+      Springen weich, weil der Decoder zwischen Schluesselbildern raet.
+   2. Bilderfolge (bilder/<quer|hoch>/<voll|halb>/0000.webp …): jedes
+      Bild einzeln, gestochen scharf, kein Decoder. Wird im Hintergrund
+      grob-zu-fein geladen und uebernimmt, sobald genug da ist.
    ────────────────────────────────────────────────────────────────────── */
 const klemm = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const elFilm = document.getElementById('film');
-const elOutro = document.getElementById('outro');
-const elSpur = document.getElementById('spur');
-const elBalken = document.getElementById('balken');
-const elLaden = document.getElementById('laden');
+const glatt = (t) => t * t * (3 - 2 * t);
+const $ = (id) => document.getElementById(id);
+const elBuehne = $('buehne'), elFilm = $('film'), elLein = $('leinwand'), elOutro = $('outro');
+const elSpur = $('spur'), elBalken = $('balken'), elLaden = $('laden'), elHinweis = $('hinweis');
+const elRaum = $('raum'), elZack = $('zack'), elWeg = $('weg');
+const ctx = elLein.getContext('2d', { alpha: false, desynchronized: true });
 
-/* Hochformat bekommt eine eigene Fassung. Ein 16:9-Film laesst sich auf
-   9:16 nicht formatfuellend zeigen, ohne die Haelfte wegzuschneiden -
-   genau der Fehler, den die Echtzeitfassung auf dem Handy hatte. */
 const hoch = innerWidth / innerHeight < .9;
+const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
 elFilm.src = hoch ? 'strecke-hoch.mp4' : 'strecke.mp4';
-/* Solange nur eine Fassung gerendert ist, faellt die andere darauf zurueck. */
 elFilm.addEventListener('error', () => {
   if (!elFilm.dataset.ersatz) { elFilm.dataset.ersatz = '1';
     elFilm.src = hoch ? 'strecke.mp4' : 'strecke-hoch.mp4'; elFilm.load(); }
-}, { once: false });
+});
 
 const SCHNITT = .952;          // ab hier uebernimmt das Outro
-let dauer = 10.6, ziel = 0, ist = 0, laeuft = false;
+let dauer = 10, ziel = 0, ist = 0, laeuft = false;
 
+/* Scrollweg: 0 … 1 ueber die Hoehe von .weg, danach > 1 (die Seite darunter) */
 function lesen() {
-  const h = document.documentElement.scrollHeight - innerHeight;
-  ziel = h > 0 ? klemm(scrollY / h) : 0;
+  const h = elWeg.offsetHeight - innerHeight;
+  ziel = h > 0 ? scrollY / h : 0;
 }
 addEventListener('scroll', lesen, { passive: true });
-addEventListener('resize', lesen);
+addEventListener('resize', () => { lesen(); messen(); });
 lesen();
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.Lenis) {
-  const l = new Lenis({ duration: 1.15, smoothWheel: true });
+if (!reduziert && window.Lenis) {
+  const l = new Lenis({ duration: 1.1, smoothWheel: true });
   const f = (t) => { l.raf(t); requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
 
+/* ── Bilderfolge ─────────────────────────────────────────────────────── */
+const folge = { bereit: false, n: 0, bilder: [], laden: new Set(), fertig: 0, pfad: '', b: 0, h: 0 };
+let dpr = Math.min(devicePixelRatio || 1, 2);
+let zuletzt = -1;
+function messen() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  elLein.width = Math.round(innerWidth * dpr);
+  elLein.height = Math.round(innerHeight * dpr);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  zuletzt = -1;
+}
+messen();
+
+async function folgeStarten() {
+  if (navigator.connection && navigator.connection.saveData) return;
+  if (typeof createImageBitmap !== 'function') return;
+  const name = hoch ? 'hoch' : 'quer';
+  let m;
+  try { const r = await fetch(`bilder/${name}/manifest.json`); if (!r.ok) return; m = await r.json(); }
+  catch (e) { return; }
+  /* Groesse: volle Fassung, wenn der Bildschirm sie auch zeigen kann */
+  const brauchtVoll = (hoch ? innerHeight : innerWidth) * dpr > m.halb.breite * 1.15;
+  const satz = brauchtVoll ? 'voll' : 'halb';
+  folge.pfad = `bilder/${name}/${satz}/`;
+  folge.n = m.bilder; folge.b = m[satz].breite; folge.h = m[satz].hoehe;
+  folge.bilder = new Array(folge.n).fill(null);
+  for (let k = 0; k < 6; k++) naechstes();
+}
+/* Grob-zu-fein, und immer das naechste Bild nahe der aktuellen Stelle zuerst */
+function naechstes() {
+  if (!folge.n) return;
+  const cur = Math.round(klemm(ist / SCHNITT) * (folge.n - 1));
+  let best = -1, bestKosten = Infinity;
+  for (const schritt of [8, 4, 2, 1]) {
+    for (let i = 0; i < folge.n; i += schritt) {
+      if (folge.bilder[i] || folge.laden.has(i)) continue;
+      const kosten = Math.abs(i - cur);
+      if (kosten < bestKosten) { bestKosten = kosten; best = i; }
+    }
+    if (best >= 0) break;
+  }
+  if (best < 0) return;
+  folge.laden.add(best);
+  const i = best;
+  fetch(folge.pfad + String(i).padStart(4, '0') + '.webp')
+    .then((r) => r.ok ? r.blob() : Promise.reject())
+    .then((b) => createImageBitmap(b))
+    .then((bm) => {
+      folge.bilder[i] = bm; folge.fertig++;
+      if (!folge.bereit && folge.fertig >= Math.ceil(folge.n / 8)) {
+        folge.bereit = true; elBuehne.classList.add('scharf'); zuletzt = -1;
+      }
+    })
+    .catch(() => {})
+    .finally(() => { folge.laden.delete(i); naechstes(); });
+}
+function bildZeichnen(t01) {
+  const wunsch = Math.round(t01 * (folge.n - 1));
+  /* naechstes geladenes Bild in beide Richtungen */
+  let i = -1;
+  for (let d = 0; d < folge.n; d++) {
+    if (wunsch - d >= 0 && folge.bilder[wunsch - d]) { i = wunsch - d; break; }
+    if (wunsch + d < folge.n && folge.bilder[wunsch + d]) { i = wunsch + d; break; }
+  }
+  if (i < 0 || i === zuletzt) return;
+  zuletzt = i;
+  const bm = folge.bilder[i];
+  const W = elLein.width, H = elLein.height;
+  const s = Math.max(W / bm.width, H / bm.height);
+  const w = bm.width * s, h = bm.height * s;
+  ctx.drawImage(bm, (W - w) / 2, (H - h) / 2, w, h);
+}
+
+/* ── Glas im Raum ────────────────────────────────────────────────────── */
+const tafeln = Array.from(elRaum.querySelectorAll('.glas')).map((el) => ({
+  el, von: +el.dataset.von, bis: +el.dataset.bis,
+  x: +(hoch && el.dataset.xh ? el.dataset.xh : el.dataset.x),
+  y: +(hoch && el.dataset.yh ? el.dataset.yh : el.dataset.y),
+  seite: +el.dataset.seite || 0,
+}));
+for (const t of tafeln) {
+  t.el.style.width = t.el.dataset.w;
+  t.el.style.left = t.x + '%'; t.el.style.top = t.y + '%';
+}
+const maus = { x: 0, y: 0 };
+addEventListener('pointermove', (e) => {
+  maus.x = (e.clientX / innerWidth - .5) * 2; maus.y = (e.clientY / innerHeight - .5) * 2;
+}, { passive: true });
+
+function glasStellen(p) {
+  for (const t of tafeln) {
+    const len = t.bis - t.von;
+    const ein = klemm((p - t.von) / (len * .28));              // kommt aus der Tiefe
+    const aus = klemm((p - (t.bis - len * .22)) / (len * .22)); // zieht am Betrachter vorbei
+    const sicht = ein > 0 && aus < 1;
+    if (!sicht) { if (t.el.style.opacity !== '0') { t.el.style.opacity = '0'; t.el.classList.remove('aktiv'); } continue; }
+    const e = glatt(ein), a = glatt(aus);
+    const z = -900 * (1 - e) + 420 * a;                        // weit hinten -> Ebene -> vor der Kamera
+    const op = e * (1 - a);
+    const unsch = (1 - e) * 10 + a * 8;                        // Tiefenschaerfe
+    const dreh = (hoch ? 0 : 1) * (t.seite * -14 * (1 - e) + t.seite * 6 * a + maus.x * -3);
+    const kipp = (hoch ? 0 : 1) * (maus.y * 2);
+    const schwebe = Math.sin(performance.now() / 1800 + t.x) * 6 * (1 - a);
+    t.el.style.opacity = op.toFixed(3);
+    t.el.style.filter = unsch > .3 ? `blur(${unsch.toFixed(1)}px)` : 'none';
+    t.el.style.transform = `translate(-50%,-50%) translate3d(0,${schwebe.toFixed(1)}px,${z.toFixed(0)}px) rotateY(${dreh.toFixed(2)}deg) rotateX(${kipp.toFixed(2)}deg)`;
+    t.el.classList.toggle('aktiv', op > .6);
+  }
+  /* ZACK beim Zuschlagen (Bild 60-72 von 300) */
+  const z0 = .205, z1 = .265;
+  if (p > z0 && p < z1) {
+    const q = (p - z0) / (z1 - z0);
+    const op = q < .25 ? glatt(q / .25) : 1 - glatt((q - .25) / .75);
+    elZack.style.opacity = op.toFixed(3);
+    elZack.style.transform = `translate(-50%,-50%) scale(${(1.06 - .12 * q).toFixed(3)})`;
+  } else if (elZack.style.opacity !== '0') elZack.style.opacity = '0';
+}
+
+/* ── Knopf, der dem Zeiger folgt ─────────────────────────────────────── */
+for (const k of document.querySelectorAll('.magnet')) {
+  if (reduziert) continue;
+  k.addEventListener('pointermove', (e) => {
+    const r = k.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    k.style.transform = `translate(${(dx * .22).toFixed(1)}px,${(dy * .3).toFixed(1)}px)`;
+  });
+  k.addEventListener('pointerleave', () => { k.style.transform = ''; });
+}
+
+/* ── Karten unter dem Helden ─────────────────────────────────────────── */
+const beobachter = new IntersectionObserver((eintraege) => {
+  for (const e of eintraege) if (e.isIntersecting) { e.target.classList.add('da'); beobachter.unobserve(e.target); }
+}, { threshold: .18 });
+for (const k of document.querySelectorAll('.karte')) beobachter.observe(k);
+
+/* ── Hauptschleife ───────────────────────────────────────────────────── */
+let hinweisWeg = false;
 function schleife() {
   requestAnimationFrame(schleife);
-  ist += (ziel - ist) * .11;
-  const t = klemm(ist / SCHNITT) * dauer;
-  /* Nur springen, wenn kein Sprung laeuft. Setzt man currentTime in
-     jedem Bild neu, bricht die Zuweisung den noch laufenden Suchlauf
-     ab - das Video bleibt dann fuer immer auf 0 stehen. */
-  if (!elFilm.seeking && Math.abs(elFilm.currentTime - t) > 1 / 50) {
-    try { elFilm.currentTime = t; } catch (e) {}
+  ist += (ziel - ist) * .12;
+  const p = ist;
+  const t01 = klemm(p / SCHNITT);
+
+  if (folge.bereit) bildZeichnen(t01);
+  else {
+    const t = t01 * dauer;
+    if (!elFilm.seeking && Math.abs(elFilm.currentTime - t) > 1 / 50) { try { elFilm.currentTime = t; } catch (e) {} }
   }
-  const amEnde = ist > SCHNITT;
+
+  const amEnde = p > SCHNITT;
   if (amEnde && !laeuft) {
     laeuft = true;
-    /* Bei 1,15 s stehen die Chromhaelften im Outro schon zusammen -
-       genau da, wo der Film sie abgibt. Von vorn abzuspielen zeigte den
-       Einflug ein zweites Mal. Erst abspielen, dann springen: ein
-       currentTime direkt vor play() bricht das Abspielen wieder ab. */
     elOutro.play().then(() => { try { elOutro.currentTime = 1.15; } catch (e) {} })
       .catch(() => { try { elOutro.currentTime = 1.15; } catch (e) {} });
   } else if (!amEnde && laeuft) {
-    laeuft = false; elOutro.pause();
-    try { elOutro.currentTime = 1.15; } catch (e) {}
+    laeuft = false; elOutro.pause(); try { elOutro.currentTime = 1.15; } catch (e) {}
   }
-  elOutro.style.opacity = amEnde ? 1 : 0;
-  elSpur.style.width = (ist * 100).toFixed(2) + '%';
+  const ruhig = p > 1.03;
+  elOutro.style.opacity = amEnde && !ruhig ? 1 : 0;
+  elBuehne.classList.toggle('ruhig', ruhig);
+  if (ruhig && folge.bereit && zuletzt !== folge.n - 1) bildZeichnen(1);
+  elSpur.style.width = (klemm(p) * 100).toFixed(2) + '%';
+  if (!hinweisWeg && p > .02) { hinweisWeg = true; elHinweis.style.opacity = 0; }
+  glasStellen(p);
 }
 
 let stand = 0;
-const tick = setInterval(() => { stand = Math.min(94, stand + 7);
-  elBalken.style.setProperty('--f', stand + '%'); }, 70);
-
+const tick = setInterval(() => { stand = Math.min(94, stand + 7); elBalken.style.setProperty('--f', stand + '%'); }, 70);
 function los() {
   clearInterval(tick);
   elBalken.style.setProperty('--f', '100%');
   if (elFilm.duration) dauer = elFilm.duration;
-  /* Einmal anspielen und sofort anhalten: iOS zeigt sonst bei einem nie
-     abgespielten Video kein Bild, auch wenn man nur die Zeit setzt. */
   elFilm.play().then(() => elFilm.pause()).catch(() => {});
   requestAnimationFrame(schleife);
   setTimeout(() => elLaden.classList.add('weg'), 320);
+  folgeStarten();
 }
 Promise.race([
   new Promise((ok) => elFilm.addEventListener('canplaythrough', ok, { once: true })),
   new Promise((ok) => setTimeout(ok, 9000)),
 ]).then(los);
 </script>
+</body>
+</html>
