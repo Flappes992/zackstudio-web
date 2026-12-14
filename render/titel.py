@@ -1,13 +1,13 @@
 # „Der Titel“ — Vorspann für zackstudio.eu. Blender 4.2, Cycles, durchsichtiger Film.
 #
-# Der Leitsatz kommt Wort für Wort: weit draußen treiben die Wörter wie in einem Kosmos,
-# verdreht und aus allen Richtungen; je näher ein Wort kommt, desto mehr richtet es sich
-# auf und reiht sich mittig in die Flugbahn ein. Nah an der Kamera stehen die Wörter
-# hintereinander auf der Achse, groß und lesbar, und fliegen einzeln durch den Betrachter.
+# Der Leitsatz steht fest im Raum: Takt für Takt in die Tiefe gestaffelt, entlang einer sanften
+# S-Kurve, abwechselnd etwas höher und tiefer. Die Kamera fliegt hindurch: vor jedem Takt ein
+# Lesepunkt (das Wort steht groß, mittig, scharf), dann zieht sie darüber oder darunter hinweg
+# zum nächsten. Nichts taumelt, nichts blendet aus, nur Kamerafahrt und Schärfe.
 #
-# Bild 1–40  Anflug (im Browser zeitgesteuert): die Kolonne kommt heran, Wort 1 steht lesbar.
-# Bild 41–164 Vorbeiflug (im Browser scrollgesteuert): alle 20 Bilder ein Takt, sechs Takte.
-#            Im Takt verweilt das Wort erst lesbar und zieht dann zügig durch (x³), so bleibt beim Scrollen Zeit zum Lesen.
+# Bild 1–40  Anflug (im Browser zeitgesteuert): die Kamera gleitet an den ersten Lesepunkt.
+# Bild 41–188 Durchflug (im Browser scrollgesteuert): alle 24 Bilder ein Takt, sechs Takte;
+#            im Takt verweilt die Kamera erst am Lesepunkt und zieht dann zügig weiter (x³).
 #
 # Standbilder zum Abstimmen (lokal, klein):
 #   blender -b -P render/titel.py -- aus=render/aus/titel breite=480 samples=6 bilder=1,20,40,50,58,70
@@ -28,12 +28,12 @@ os.makedirs(AUS, exist_ok=True)
 random.seed(11)
 
 # Takte: jedes Wort ein eigener Körper, kurze Wörter teilen sich einen Takt
-TAKTE = [['Quantität'], ['und', 'Qualität'], ['schließen', 'sich'], ['bei', 'Shortform'], ['nicht', 'länger'], ['aus.']]
-T_ANFLUG, JE_TAKT = 40, 20
-BILDER, FPS = T_ANFLUG + JE_TAKT * len(TAKTE) + 4, 30          # 164
-D_START, D_HALT, ABSTAND = 40.0, 6.0, 5.0                      # Kolonnenstart, Haltepunkt, Taktabstand in der Tiefe
-D_FERN, D_NAH = 18.0, 9.0                                      # dazwischen richtet sich ein Wort auf (aufrecht ab Lesegröße)
-B_FERN, B_NAH = 11.5, 7.0                                      # dazwischen zieht es von außen auf die Achse: erst, wenn das Wort davor fast durch ist
+TAKTE = [['Quantität'], ['und', 'Qualität'], ['treffen'], ['bei', 'Shortform'], ['erstmals'], ['zusammen.']]
+T_ANFLUG, JE_TAKT = 40, 24
+BILDER, FPS = T_ANFLUG + JE_TAKT * len(TAKTE) + 4, 30          # 188
+D_HALT = 6.0                                                   # Leseabstand Kamera–Wort
+TAKT_ABSTAND = 11.0                                            # Tiefe zwischen zwei Takten
+PASS_HOEHE = 1.9 if not HOCH else 2.2                          # so weit über/unter dem Wort zieht die Kamera vorbei (weit genug für einen ruhigen Überflug)
 BRENNWEITE = float(ARGS.get('brennweite', 35 if not HOCH else 28))
 
 # ───────────────────────────── Grundlagen ─────────────────────────────
@@ -55,7 +55,7 @@ S.render.resolution_percentage = 100
 S.render.fps = FPS
 S.frame_start, S.frame_end = 1, BILDER
 S.render.use_motion_blur = True
-S.render.motion_blur_shutter = 0.15      # kurz: beim Scrollen steht jedes Bild einzeln, es muss scharf sein
+S.render.motion_blur_shutter = 0.08      # kurz: beim Scrollen steht jedes Bild einzeln, es muss scharf sein
 S.render.film_transparent = True
 S.view_settings.view_transform = 'AgX'
 S.view_settings.look = 'AgX - Medium High Contrast'
@@ -128,14 +128,22 @@ cam_d.lens = BRENNWEITE
 cam_d.sensor_fit = 'HORIZONTAL' if not HOCH else 'VERTICAL'
 cam_d.clip_start = 0.05
 cam_d.dof.use_dof = True
-cam_d.dof.aperture_fstop = float(ARGS.get('blende', 4.0))
+cam_d.dof.aperture_fstop = float(ARGS.get('blende', 2.8))
 cam = bpy.data.objects.new('Kamera', cam_d)
 S.collection.objects.link(cam)
 S.camera = cam
 cam.location = (0, 0, 0)
+blick = bpy.data.objects.new('Blick', None)                     # animiertes Blickziel
+S.collection.objects.link(blick)
 c = cam.constraints.new('TRACK_TO')
-c.target = ziel
+c.target = blick
 c.track_axis, c.up_axis = 'TRACK_NEGATIVE_Z', 'UP_Y'
+# Lichter haengen an der Kamera (Welt-Versatz mit Blick +Y -> Kamera-lokal mit Blick -Z): die Lichtstimmung fliegt mit
+ziel.parent = cam
+ziel.location = (0, 0, -D_HALT)
+def an_kamera(o, ort):
+    o.parent = cam
+    o.location = Vector((ort.x, ort.z, -ort.y))
 
 # Sichtbare Breite am Haltepunkt: daraus die Schriftgröße
 if HOCH:
@@ -143,7 +151,6 @@ if HOCH:
     sicht_breite = sicht_hoehe * 9 / 16
 else:
     sicht_breite = 2 * D_HALT * (cam_d.sensor_width / 2) / BRENNWEITE
-HALBWINKEL = sicht_breite / 2 / D_HALT            # tan des halben Blickwinkels (horizontal)
 
 # ───────────────────────────── Licht (wie bei der Klappe, nur größer) ──
 def softbox(name, ort, groesse, staerke, farbe=(1, 1, 1)):
@@ -190,18 +197,19 @@ def lampe(name, ort, energie, groesse, farbe=(1, 1, 1)):
 K = 2.2                                  # Klappenaufbau mal 2,2: die Wörter sind viel größer als die Klappe
 Z = Vector((0, D_HALT, 0))
 def rel(x, y, z): return Z + Vector((x * K, y * K, z * K))
-lampe('Fuehrung', rel(-2.4, -2.2, 2.6), 320 * K * K, 1.6 * K, (1.0, 0.97, 0.93))
-softbox('Decke', rel(0.0, -2.6, 3.4), (4.0 * K, 1.4 * K), 5.0, (1.0, 0.98, 0.95))
-softbox('Seite', rel(3.2, -1.0, 1.4), (0.5 * K, 2.6 * K), 3.0, (0.88, 0.93, 1.0))
-softbox('Fuellung', rel(-3.0, -2.4, 1.0), (1.8 * K, 1.8 * K), 2.0)
-softbox('Front', rel(0.6, -4.2, 2.6), (3.2 * K, 1.2 * K), 1.5, (1.0, 0.99, 0.97))
-lampe('Kante', rel(2.6, 1.4, 1.9), 160 * K * K, 0.6 * K, (0.86, 0.92, 1.0))
+an_kamera(lampe('Fuehrung', rel(-2.4, -2.2, 2.6), 320 * K * K, 1.6 * K, (1.0, 0.97, 0.93)), rel(-2.4, -2.2, 2.6))
+an_kamera(softbox('Decke', rel(0.0, -2.6, 3.4), (4.0 * K, 1.4 * K), 5.0, (1.0, 0.98, 0.95)), rel(0.0, -2.6, 3.4))
+an_kamera(softbox('Seite', rel(3.2, -1.0, 1.4), (0.5 * K, 2.6 * K), 3.0, (0.88, 0.93, 1.0)), rel(3.2, -1.0, 1.4))
+an_kamera(softbox('Fuellung', rel(-3.0, -2.4, 1.0), (1.8 * K, 1.8 * K), 2.0), rel(-3.0, -2.4, 1.0))
+an_kamera(softbox('Front', rel(0.6, -4.2, 2.6), (3.2 * K, 1.2 * K), 1.5, (1.0, 0.99, 0.97)), rel(0.6, -4.2, 2.6))
+an_kamera(lampe('Kante', rel(2.6, 1.4, 1.9), 160 * K * K, 0.6 * K, (0.86, 0.92, 1.0)), rel(2.6, 1.4, 1.9))
 # Horizont: große helle Fläche hinter der Kamera, Oberkante knapp über der Achse. Die flachen
 # Vorderseiten der Buchstaben spiegeln sie als harte Kante quer durch die Schrift: unten hell,
 # oben der dunkle Studiohimmel. Ohne diese Kante ist Chromschrift nur graues Blech.
 hz = softbox('Horizont', (0, -6.0, float(ARGS.get('horizont', 0.35)) - 2.5), (16.0, 5.0), float(ARGS.get('horizontlicht', 2.2)), (1.0, 0.99, 0.97))
 hz.constraints.clear()
-hz.rotation_euler = (math.radians(90), 0, 0)      # steht senkrecht, Leuchtseite zur Szene
+an_kamera(hz, Vector((0, -6.0, float(ARGS.get('horizont', 0.35)) - 2.5)))
+hz.rotation_euler = (0, 0, 0)                       # in der Kameraebene, leuchtet nach vorn in die Szene
 
 # ───────────────────────────── Die Wörter ─────────────────────────────
 font = bpy.data.fonts.load(FONT)
@@ -234,11 +242,11 @@ breiten = {w['wort']: w['obj'].dimensions.x for w in woerter}
 if HOCH:
     # Hochformat: Wörter eines Takts stehen übereinander, das breiteste Wort füllt die schmale Sicht
     groesster = max(breiten.values())
-    EM = sicht_breite * float(ARGS.get('fuellung', 0.86)) / groesster
+    EM = sicht_breite * float(ARGS.get('fuellung', 0.80)) / groesster
 else:
     # Querformat: Wörter eines Takts stehen nebeneinander, der breiteste Takt füllt die Sicht
     groesster = max(sum(breiten[w] for w in t) + LUECKE * (len(t) - 1) for t in TAKTE)
-    EM = sicht_breite * float(ARGS.get('fuellung', 0.80)) / groesster
+    EM = sicht_breite * float(ARGS.get('fuellung', 0.72)) / groesster
 for w in woerter:
     cu = w['obj'].data
     cu.size = EM
@@ -263,52 +271,72 @@ for takt, liste in enumerate(TAKTE):
 print('Geviert', round(EM, 3), 'Sicht', round(sicht_breite, 2), 'Bilder', BILDER, flush=True)
 
 
-# ───────────────────────────── Flug ───────────────────────────────────
-def kolonne(f):
-    """Abstand des ersten Takts zur Kamera im Bild f."""
+# ───────────────────────────── Aufstellung: der Satz als Korridor ─────
+# Takt k steht bei y = 6 + 11k, seitlich auf einer sanften S-Kurve, abwechselnd etwas höher und tiefer.
+# Lesepunkt R_k: 6 m davor; Passpunkt A_k: knapp hinter dem Wort, darüber bzw. darunter, in Richtung des nächsten Takts.
+takte = []
+for k in range(len(TAKTE)):
+    sx = 2.2 * math.sin(0.95 * k) * (0.6 if HOCH else 1.0)
+    sz = 1.2 * (1 if k % 2 == 0 else -1)                       # deutlich versetzt: der nächste Takt steht frei neben dem aktuellen
+    W = Vector((sx, TAKT_ABSTAND * k + D_HALT, sz))
+    R = Vector((sx * 0.35, TAKT_ABSTAND * k, sz))
+    naechst_z = -sz                                               # der nächste Takt liegt auf der anderen Seite
+    A = Vector((sx, TAKT_ABSTAND * k + D_HALT + 0.8, sz + PASS_HOEHE * (1 if naechst_z > sz else -1)))
+    n = (R - W).normalized()
+    takte.append(dict(W=W, R=R, A=A, yaw=math.atan2(n.x, -n.y)))
+for w in woerter:
+    t = takte[w['takt']]
+    rot = Quaternion((0, 0, 1), t['yaw'])
+    w['obj'].location = t['W'] + rot @ Vector((w['lx'], 0, w['lz']))
+    w['obj'].rotation_quaternion = rot @ AUFRECHT
+
+# ───────────────────────────── Kamerafahrt ────────────────────────────
+START = Vector((0.5, -30.0, 1.2))
+ENDE = takte[-1]['A'] + Vector((0, 10.0, 0))
+ENDE.z *= 0.3
+P = [START] + [q for t in takte for q in (t['R'], t['A'])] + [ENDE]
+# Segmente: 0: START->R0, 1+2k: Rk->Ak, 2+2k: Ak->R(k+1) bzw. ->ENDE
+
+
+def catmull(j, t):
+    p0, p1, p2, p3 = P[max(j - 1, 0)], P[j], P[j + 1], P[min(j + 2, len(P) - 1)]
+    t2, t3 = t * t, t * t * t
+    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+
+
+def kamera(f):
+    """Ort, Blickziel, Schärfeabstand im Bild f."""
     if f <= T_ANFLUG:
         t = (f - 1) / (T_ANFLUG - 1)
-        t = 1 - (1 - t) ** 1.7
-        return D_START * (D_HALT / D_START) ** t          # logarithmisch: gleichmäßig empfundene Annäherung
-    s = (f - T_ANFLUG) / JE_TAKT                            # Taktphase: ganze Zahl = Wort steht am Haltepunkt
-    k = math.floor(s)
-    x = s - k
-    return D_HALT - (k + x ** 3) * ABSTAND                   # verweilen, dann durchziehen
-
-
-def lage(w, f):
-    """Ort, Drehung, Deckkraft eines Wortes im Bild f."""
-    d = kolonne(f) + w['takt'] * ABSTAND
-    g = glatt((d - D_NAH) / (D_FERN - D_NAH))              # Drehung: 0 aufrecht … 1 taumelnd (Kosmos)
-    gb = glatt((d - B_NAH) / (B_FERN - B_NAH))             # Bahn: 0 auf der Achse … 1 weit draußen am Bildrand
-    # Kosmos: Bahn seitlich der Achse, weit draußen jenseits des Bildrands, zur Kamera hin eingefangen.
-    # Der nächste Takt bleibt draußen, solange der aktuelle noch gelesen wird, sonst stehen zwei Wörter ineinander.
-    weite = HALBWINKEL * w['weite'] * d * gb
-    ox, oz = w['richtung'][0] * weite, w['richtung'][1] * weite
-    ort = Vector((w['lx'] + ox, d, w['lz'] + oz))
-    achse, winkel = w['taumel']
-    dreh = Quaternion(achse, winkel * g ** 1.3) @ AUFRECHT
-    alpha = klemm((d - 0.9) / 1.3)                           # kurz vor der Kamera ausblenden
-    return ort, dreh, alpha, d
+        t = 1 - (1 - t) ** 2.2                                    # schnell los, weich ankommen
+        pos = catmull(0, t)
+        return pos, takte[0]['W'], (pos - takte[0]['W']).length
+    s = (f - T_ANFLUG) / JE_TAKT
+    k = min(int(s), len(takte) - 1)
+    letzter = k == len(takte) - 1
+    x = (f - T_ANFLUG - k * JE_TAKT) / (JE_TAKT + 4 if letzter else JE_TAKT)
+    w = min(1.0, x) ** 4                                          # lange verweilen am Lesepunkt (gut die Hälfte des Takts), dann zügig weiter
+    u = 2 * w
+    pos = catmull(1 + 2 * k, u) if u < 1 else catmull(2 + 2 * k, min(1.0, u - 1))
+    weiter = takte[k + 1]['W'] if not letzter else takte[k]['W'] + Vector((0, 14, 0))
+    b = glatt((w - 0.2) / 0.5)                                    # früh zum nächsten Wort blicken, dann schaut die Kamera beim Überflug nicht steil nach unten
+    ziel_blick = takte[k]['W'].lerp(weiter, b)
+    schaerfe = (pos - takte[k]['W']).length * (1 - b) + (pos - weiter).length * b
+    return pos, ziel_blick, schaerfe
 
 
 for f in range(1, BILDER + 1):
-    naechst = None
-    for w in woerter:
-        ort, dreh, alpha, d = lage(w, f)
-        o = w['obj']
-        key(o, 'location', f, ort)
-        key(o, 'rotation_quaternion', f, dreh)
-        o['alpha'] = alpha
-        o.keyframe_insert(data_path='["alpha"]', frame=f)
-        if d > 2.5 and (naechst is None or d < naechst):
-            naechst = d
-    # Schärfe liegt auf dem Wort, das gerade gelesen wird
-    key(cam_d.dof, 'focus_distance', f, klemm(naechst if naechst else D_HALT, 3.5, 8.0))
-for w in woerter:
-    for fc in w['obj'].animation_data.action.fcurves:
+    pos, zb, sch = kamera(f)
+    key(cam, 'location', f, pos)
+    key(blick, 'location', f, zb)
+    key(cam_d.dof, 'focus_distance', f, max(1.0, sch))
+for o in (cam, blick):
+    for fc in o.animation_data.action.fcurves:
         for kp in fc.keyframe_points:
             kp.interpolation = 'LINEAR'
+for fc in (cam_d.animation_data.action.fcurves if cam_d.animation_data else []):   # Schaerfe haengt an den Kameradaten
+    for kp in fc.keyframe_points:
+        kp.interpolation = 'LINEAR'
 
 # ───────────────────────────── Rendern ────────────────────────────────
 if 'bilder' in ARGS:

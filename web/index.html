@@ -192,7 +192,7 @@ footer nav a:hover{color:var(--chrom)}
 </div>
 
 <div class="start" id="start">
-  <h1>Quantität und Qualität schließen sich bei Shortform nicht länger aus.</h1>
+  <h1>Quantität und Qualität treffen bei Shortform erstmals zusammen.</h1>
 </div>
 
 <header class="kopf">
@@ -616,7 +616,8 @@ function schleife(now) {
   /* Vorspann: Saal abdunkeln, Satz zeichnen; mit dem Vorbeizug geht das Licht auf der Buehne an */
   if (mitTitel) {
     const i = titelStand(now || performance.now(), p);
-    if (i >= 0) titelZeichnen(i);
+    if (p > P_TITEL + .03) { if (elTitel.classList.contains('da')) { elTitel.classList.remove('da'); titel.zuletzt = -1; } }   // nach dem Vorspann ist die Ebene weg, nichts bleibt stehen
+    else if (i >= 0) titelZeichnen(i);
     const soll = titel.bereit ? .58 * (1 - glatt(klemm((p - (P_TITEL - .035)) / .045))) : 0;
     titel.dunkel += (soll - titel.dunkel) * .25;
     elDunkel.style.opacity = titel.dunkel.toFixed(3);
