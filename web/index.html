@@ -34,7 +34,7 @@ img{max-width:100%}
 /* ── Bühne: Film oder Bilderfolge, fest im Hintergrund ───────────────── */
 .buehne{position:fixed;inset:0;z-index:1;background:#000}
 .film,.leinwand,.outro{position:absolute;inset:0;width:100%;height:100%;display:block}
-.film{object-fit:cover;background:#000}
+.film{object-fit:contain;background:#05060a}
 .leinwand{opacity:0;transition:opacity .5s ease}
 .buehne.scharf .leinwand{opacity:1}
 .buehne.scharf .film{opacity:0}
@@ -100,9 +100,9 @@ img{max-width:100%}
   padding:clamp(24px,2.8vw,40px) clamp(26px,3.2vw,46px);
   /* klares Glas: wenig Milch, dafuer dunkler Schatten unter dem Text und ein Lichtverlauf wie auf echter Scheibe */
   background:
-    radial-gradient(120% 110% at 10% 90%,rgba(5,6,10,.50) 0%,rgba(5,6,10,.22) 48%,rgba(5,6,10,0) 76%),
+    radial-gradient(120% 110% at 10% 90%,rgba(5,6,10,.55) 0%,rgba(5,6,10,.30) 48%,rgba(5,6,10,.08) 76%),
     linear-gradient(160deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 55%,rgba(0,0,0,.10) 100%);
-  backdrop-filter:blur(12px) saturate(130%) brightness(.80) contrast(1.06);-webkit-backdrop-filter:blur(12px) saturate(130%) brightness(.80) contrast(1.06);
+  backdrop-filter:blur(12px) saturate(130%) brightness(.72) contrast(1.06);-webkit-backdrop-filter:blur(12px) saturate(130%) brightness(.72) contrast(1.06);
   /* Kanten: helle Lichtkante oben links, dunkle Kante unten rechts, Hauchlinie aussen = Scheibendicke */
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.30),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.55),
     inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(0,0,0,.24),
@@ -111,7 +111,7 @@ img{max-width:100%}
   text-shadow:0 1px 1px rgba(0,0,0,.45),0 0 28px rgba(0,0,0,.25)}
 /* Linse: die Szene hinter der Scheibe, leicht vergroessert und gebrochen (echte Scheibe statt Milchglas) */
 .tafel .linse{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:0;
-  filter:blur(1.2px) saturate(1.05) brightness(.76) contrast(1.08);opacity:0;transition:opacity .4s}
+  filter:blur(1.2px) saturate(1.05) brightness(.68) contrast(1.08);opacity:0;transition:opacity .4s}
 .tafel .linse.da{opacity:.92}
 .tafel .rand{position:absolute;inset:6px;border:1px solid rgba(255,255,255,.12);border-radius:13px;pointer-events:none;z-index:2}
 .tafel > :not(.linse):not(.rand){position:relative;z-index:3}
@@ -458,8 +458,16 @@ function bildZeichnen(t01) {
   zuletzt = i;
   const bm = folge.bilder[i];
   const W = elLein.width, H = elLein.height;
-  const s = Math.max(W / bm.width, H / bm.height);
+  /* Ganz im Bild: einpassen statt beschneiden, die Klappe darf nie angeschnitten sein. */
+  const s = Math.min(W / bm.width, H / bm.height);
   const w = bm.width * s, h = bm.height * s;
+  if (w < W - 2 || h < H - 2) {
+    /* Raender nicht schwarz lassen: dieselbe Szene, formatfuellend, weich und dunkel dahinter */
+    const sc = Math.max(W / bm.width, H / bm.height);
+    ctx.save(); ctx.filter = 'blur(28px) brightness(.45)';
+    ctx.drawImage(bm, (W - bm.width * sc) / 2, (H - bm.height * sc) / 2, bm.width * sc, bm.height * sc);
+    ctx.restore();
+  }
   ctx.drawImage(bm, (W - w) / 2, (H - h) / 2, w, h);
 }
 
@@ -489,7 +497,7 @@ function linseZeichnen(t) {
   const cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
   if (t.linse.width !== cw || t.linse.height !== ch) { t.linse.width = cw; t.linse.height = ch; }
   const W = elLein.width, H = elLein.height;
-  const sc = Math.max(W / bm.width, H / bm.height);
+  const sc = Math.min(W / bm.width, H / bm.height);
   const ox = (W - bm.width * sc) / 2, oy = (H - bm.height * sc) / 2;
   const zoom = 1.09;
   const cx = (r.left + r.width / 2) * dpr, cy = (r.top + r.height / 2) * dpr;
@@ -507,14 +515,14 @@ addEventListener('pointermove', (e) => {
 function glasStellen(p) {
   for (const t of tafeln) {
     const len = t.bis - t.von;
-    const ein = klemm((p - t.von) / (len * .28));              // kommt aus der Tiefe
-    const aus = klemm((p - (t.bis - len * .22)) / (len * .22)); // zieht am Betrachter vorbei
+    const ein = klemm((p - t.von) / (len * .16));              // kommt aus der Tiefe
+    const aus = klemm((p - (t.bis - len * .14)) / (len * .14)); // zieht am Betrachter vorbei
     const sicht = ein > 0 && aus < 1;
     if (!sicht) { if (t.el.style.opacity !== '0') { t.el.style.opacity = '0'; t.el.classList.remove('aktiv'); } continue; }
     const e = glatt(ein), a = glatt(aus);
-    const z = -900 * (1 - e) + 420 * a;                        // weit hinten -> Ebene -> vor der Kamera
-    const op = e * (1 - a);
-    const unsch = (1 - e) * 10 + a * 8;                        // Tiefenschaerfe
+    const z = -520 * (1 - e) + 260 * a;                        // weit hinten -> Ebene -> vor der Kamera
+    const op = Math.min(1, e * 1.6) * (1 - a);                 // schnell voll deckend, Text bleibt lesbar
+    const unsch = 0;                                           // keine Unschaerfe auf Schrift
     const dreh = (hoch ? 0 : 1) * (t.seite * -14 * (1 - e) + t.seite * 6 * a + maus.x * -3);
     const kipp = (hoch ? 0 : 1) * (maus.y * 2);
     const schwebe = Math.sin(performance.now() / 1800 + t.x) * 6 * (1 - a);

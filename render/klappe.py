@@ -638,7 +638,7 @@ staub('StaubFern', 140, ((-3.5, 3.5), (-0.6, 2.5), (0.1, 3.0)), 0.0018, 0.55)
 
 # ───────────────────────────── Kamera ──────────────────────────────────
 cam_d = bpy.data.cameras.new('Kamera')
-cam_d.lens = 40 if not HOCH else 35
+cam_d.lens = float(ARGS.get('brennweite', 40 if not HOCH else 35))   # weiter = kuerzer; Klappe muss immer ganz im Bild sein
 cam_d.sensor_fit = 'HORIZONTAL' if not HOCH else 'VERTICAL'
 cam_d.dof.use_dof = True
 cam_d.dof.focus_object = ziel
@@ -650,7 +650,7 @@ c = cam.constraints.new('TRACK_TO')
 c.target = ziel
 c.track_axis, c.up_axis = 'TRACK_NEGATIVE_Z', 'UP_Y'
 
-W = 0.72 if not HOCH else 1.18       # Kameraabstand; Hochformat weiter weg
+W = float(ARGS.get('abstand', 0.72 if not HOCH else 1.18))       # Kameraabstand; Hochformat weiter weg
 zm = welt_mitte
 fahrt = (
     (1,            (-2.8, -2.9, zm.z + 0.60), zm + Vector((0, 0, 0.05))),
@@ -665,6 +665,7 @@ for b, ort, bl in fahrt:
     ort = Vector(ort)
     bl = Vector(bl)
     ort.y *= W if b < T_ZUSAMMEN else 1.0     # Schluss: das Z braucht Luft
+    bl.z += float(ARGS.get('blickhoch', 0))   # Blickpunkt anheben, damit der Klappenarm oben Platz hat
     if HOCH:
         # Hochformat zeigt mehr Decke: Kamera tiefer, Blick leicht nach unten,
         # sonst steht die Studiolampe ausgebrannt im oberen Bilddrittel.
