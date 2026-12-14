@@ -315,8 +315,8 @@ const elSpur = $('spur'), elBalken = $('balken'), elLaden = $('laden'), elHinwei
 const elRaum = $('raum'), elZack = $('zack'), elWeg = $('weg'), elStart = $('start'), elVorhang = $('vorhang');
 const elTitel = $('titel'), elDunkel = $('dunkel');
 const ctx = elLein.getContext('2d', { alpha: false, desynchronized: true });
-const klein = document.createElement('canvas'), kctx = klein.getContext('2d');   // winzige Kopie fuers weiche Randbild
 const tctx = elTitel.getContext('2d');
+const klein = document.createElement('canvas'); klein.width = 48; klein.height = 27; const kctx = klein.getContext('2d');
 
 const hoch = innerWidth / innerHeight < .9;
 const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -353,90 +353,135 @@ if (!reduziert && window.Lenis) {
   requestAnimationFrame(f);
 }
 
-/* ── Bilderfolge ─────────────────────────────────────────────────────── */
-const folge = { bereit: false, n: 0, bilder: [], laden: new Set(), fertig: 0, pfad: '', b: 0, h: 0 };
-const titel = { bereit: false, n: 0, bilder: [], laden: new Set(), fertig: 0, pfad: '', halt: 39, t0: 0, soll: 0, zuletzt: -1, dunkel: 0 };
-let dpr = Math.min(devicePixelRatio || 1, 2);
+/* ── Bilderfolgen (Buehne und Vorspann) ─────────────────────────────────
+   Chrome haelt grosse ImageBitmaps nur kodiert vor und dekodiert beim Zeichnen (40 ms je 1920er Bild:
+   das war das Ruckeln). Deshalb: alle Bilder als Blob laden, aber nur ein Fenster rund um die
+   Scrollstelle fertig gerastert halten, in Anzeigegroesse (createImageBitmap mit resizeWidth, laeuft
+   im Hintergrund). Gezeichnet wird 1:1, der Hauptfaden dekodiert nichts mehr. */
+function neueFolge(ordner) {
+  return { ordner, bereit: false, n: 0, pfad: '', b: 0, h: 0, blobs: [], raster: new Map(), laden: new Set(), rastern: new Set(),
+    fertig: 0, soll: 0, sollZeit: 0, richtung: 1, zuletzt: -1, bild: null, rw: 0, rh: 0, ox: 0, oy: 0, gleichzeitig: 6 };
+}
+const folge = neueFolge('bilder');
+const titel = neueFolge('titel');
+Object.assign(titel, { halt: 39, t0: 0, dunkel: 0, gleichzeitig: 4 });
+let dpr = Math.min(devicePixelRatio || 1, 1.5);
 let zuletzt = -1;
+function rasterMass(F) {
+  if (!F.n) return;
+  const W = elLein.width, H = elLein.height;
+  const sk = Math.min(W / F.b, H / F.h);
+  F.rw = Math.max(1, Math.round(F.b * sk)); F.rh = Math.max(1, Math.round(F.h * sk));
+  F.ox = Math.round((W - F.rw) / 2); F.oy = Math.round((H - F.rh) / 2);
+  for (const bm of F.raster.values()) bm.close();
+  F.raster.clear(); F.rastern.clear(); F.zuletzt = -1; F.bild = null;
+}
 function messen() {
-  dpr = Math.min(devicePixelRatio || 1, 2);
+  dpr = Math.min(devicePixelRatio || 1, 1.5);
   elLein.width = Math.round(innerWidth * dpr);
   elLein.height = Math.round(innerHeight * dpr);
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   elTitel.width = elLein.width; elTitel.height = elLein.height;
-  tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
-  zuletzt = -1; titel.zuletzt = -1;
+  ctx.imageSmoothingEnabled = tctx.imageSmoothingEnabled = true;
+  rasterMass(folge); rasterMass(titel);
+  zuletzt = -1;
 }
 messen();
 
-async function folgeStarten() {
-  if (navigator.connection && navigator.connection.saveData) return;
-  if (typeof createImageBitmap !== 'function') return;
-  const name = hoch ? 'hoch' : 'quer';
-  let m;
-  try { const r = await fetch(`bilder/${name}/manifest.json`); if (!r.ok) return; m = await r.json(); }
-  catch (e) { return; }
-  /* Groesse: volle Fassung, wenn der Bildschirm sie auch zeigen kann */
-  const brauchtVoll = (hoch ? innerHeight : innerWidth) * dpr > m.halb.breite * 1.15;
-  const satz = brauchtVoll ? 'voll' : 'halb';
-  folge.pfad = `bilder/${name}/${satz}/`;
-  folge.n = m.bilder; folge.b = m[satz].breite; folge.h = m[satz].hoehe;
-  folge.bilder = new Array(folge.n).fill(null);
-  for (let k = 0; k < 6; k++) naechstes();
+async function folgeStart(F, name) {
+  let m = null;
+  try { const r = await fetch(`${F.ordner}/${name}/manifest.json`); if (r.ok) m = await r.json(); } catch (e) {}
+  if (!m) return false;
+  /* Groesse: volle Fassung nur, wenn der Bildschirm sie auch zeigen kann */
+  /* volle Fassung nur, wenn der Bildschirm sie zeigt; schwache Rechner (wenige Kerne) erst ab deutlich groesserer Anzeige,
+     denn jedes Bild wird beim Scrollen im Hintergrund dekodiert und das Dekodieren waechst mit der Pixelzahl */
+  const schwach = (navigator.hardwareConcurrency || 8) <= 4;
+  const brauchtVoll = (hoch ? innerHeight : innerWidth) * dpr > m.halb.breite * (schwach ? 1.6 : 1.15);
+  const satz = new URLSearchParams(location.search).get('satz') || (brauchtVoll ? 'voll' : 'halb');
+  F.pfad = `${F.ordner}/${name}/${satz}/`;
+  F.n = m.bilder; F.b = m[satz].breite; F.h = m[satz].hoehe;
+  F.blobs = new Array(F.n).fill(null);
+  rasterMass(F);
+  for (let k = 0; k < F.gleichzeitig; k++) naechstes(F);
+  return m;
 }
 /* Grob-zu-fein, und immer das naechste Bild nahe der aktuellen Stelle zuerst */
-function naechstes() {
-  if (!folge.n) return;
-  const cur = Math.round(klemm(buehnenWeg(ist) / SCHNITT) * (folge.n - 1));
+function naechstes(F) {
+  if (!F.n) return;
   let best = -1, bestKosten = Infinity;
   for (const schritt of [8, 4, 2, 1]) {
-    for (let i = 0; i < folge.n; i += schritt) {
-      if (folge.bilder[i] || folge.laden.has(i)) continue;
-      const kosten = Math.abs(i - cur);
+    for (let i = 0; i < F.n; i += schritt) {
+      if (F.blobs[i] || F.laden.has(i)) continue;
+      const kosten = Math.abs(i - F.soll);
       if (kosten < bestKosten) { bestKosten = kosten; best = i; }
     }
     if (best >= 0) break;
   }
   if (best < 0) return;
-  folge.laden.add(best);
   const i = best;
-  fetch(folge.pfad + String(i).padStart(4, '0') + '.webp')
+  F.laden.add(i);
+  fetch(F.pfad + String(i).padStart(4, '0') + '.webp')
     .then((r) => r.ok ? r.blob() : Promise.reject())
-    .then((b) => createImageBitmap(b))
-    .then((bm) => {
-      folge.bilder[i] = bm; folge.fertig++;
-      if (!folge.bereit && folge.fertig >= Math.ceil(folge.n / 8)) {
-        folge.bereit = true; elBuehne.classList.add('scharf'); zuletzt = -1; folgeBereitOk();
+    .then((b) => {
+      F.blobs[i] = b; F.fertig++;
+      if (!F.bereit && F.fertig >= Math.ceil(F.n / (F === folge ? 8 : 6))) {
+        F.bereit = true;
+        if (F === folge) { elBuehne.classList.add('scharf'); folgeBereitOk(); } else titelBereitOk();
       }
     })
     .catch(() => {})
-    .finally(() => { folge.laden.delete(i); naechstes(); });
+    .finally(() => { F.laden.delete(i); naechstes(F); fenster(F); });
+}
+/* Fenster um die Scrollstelle fertig rastern: voraus mehr als zurueck; weit entfernte wieder freigeben */
+function fenster(F) {
+  if (!F.n || !F.rw) return;
+  const m = F.soll, r = F.richtung;
+  const ruhe = performance.now() - F.sollZeit > 400;          // Scrollpause: weiter vorausfuellen
+  const von = m - (ruhe ? 24 : r > 0 ? 6 : 16), bis = m + (ruhe ? 40 : r > 0 ? 16 : 6);
+  for (const [i, bm] of F.raster) if ((i < m - 44 || i > m + 60) && bm !== F.bild) { bm.close(); F.raster.delete(i); }
+  if (F.rastern.size >= 1) return;                            // ein Dekodierer: auf zwei Kernen muss der Hauptfaden frei bleiben
+  let best = -1, bestKosten = Infinity;
+  for (let i = Math.max(0, von); i <= Math.min(F.n - 1, bis); i++) {
+    if (F.raster.has(i) || F.rastern.has(i) || !F.blobs[i]) continue;
+    const kosten = Math.abs(i - m) + (Math.sign(i - m) === -r ? 4 : 0);
+    if (kosten < bestKosten) { bestKosten = kosten; best = i; }
+  }
+  if (best < 0) return;
+  const i = best, rw = F.rw, rh = F.rh;
+  F.rastern.add(i);
+  createImageBitmap(F.blobs[i], { resizeWidth: rw, resizeHeight: rh, resizeQuality: 'medium' })
+    .then((bm) => { if (rw === F.rw && rh === F.rh) F.raster.set(i, bm); else bm.close(); })
+    .catch(() => {})
+    .finally(() => { F.rastern.delete(i); fenster(F); });
+}
+/* Naechstes gerastertes Bild zum Wunsch; ist keins in der Naehe, wird eins direkt angestossen */
+function wahl(F, wunsch) {
+  if (wunsch !== F.soll) { F.richtung = wunsch > F.soll ? 1 : -1; F.soll = wunsch; F.sollZeit = performance.now(); }
+  fenster(F);
+  for (let d = 0; d <= 30; d++) {
+    if (F.raster.has(wunsch - d)) return [wunsch - d, F.raster.get(wunsch - d)];
+    if (F.raster.has(wunsch + d)) return [wunsch + d, F.raster.get(wunsch + d)];
+  }
+  return [-1, null];
 }
 function bildZeichnen(t01) {
   const wunsch = Math.round(t01 * (folge.n - 1));
-  /* naechstes geladenes Bild in beide Richtungen */
-  let i = -1;
-  for (let d = 0; d < folge.n; d++) {
-    if (wunsch - d >= 0 && folge.bilder[wunsch - d]) { i = wunsch - d; break; }
-    if (wunsch + d < folge.n && folge.bilder[wunsch + d]) { i = wunsch + d; break; }
-  }
-  if (i < 0 || i === zuletzt) return;
-  zuletzt = i;
-  const bm = folge.bilder[i];
+  const [i, bm] = wahl(folge, wunsch);
+  if (i < 0 || i === folge.zuletzt) return;
+  folge.zuletzt = i; zuletzt = i; folge.bild = bm;
   const W = elLein.width, H = elLein.height;
-  /* Ganz im Bild: einpassen statt beschneiden, die Klappe darf nie angeschnitten sein. */
-  const s = Math.min(W / bm.width, H / bm.height);
-  const w = bm.width * s, h = bm.height * s;
-  if (w < W - 2 || h < H - 2) {
-    /* Raender nicht schwarz lassen: dieselbe Szene winzig gezeichnet und aufgezogen, also weich,
-       ohne Filter (ctx.filter blur auf einem 2560er Bild kostete 100 ms je Bild und ruckelte) */
-    const sc = Math.max(W / bm.width, H / bm.height);
-    klein.width = 40; klein.height = Math.max(1, Math.round(40 * bm.height / bm.width));
+  if (folge.rw < W - 2 || folge.rh < H - 2) {
+    /* Raender nicht schwarz lassen: dieselbe Szene winzig und aufgezogen, also weich; nur in den Baendern gezeichnet */
     kctx.drawImage(bm, 0, 0, klein.width, klein.height);
-    ctx.drawImage(klein, (W - bm.width * sc) / 2, (H - bm.height * sc) / 2, bm.width * sc, bm.height * sc);
+    const sc = Math.max(W / folge.rw, H / folge.rh);
+    ctx.save(); ctx.beginPath();
+    if (folge.rw < W - 2) { ctx.rect(0, 0, folge.ox, H); ctx.rect(folge.ox + folge.rw, 0, W - folge.ox - folge.rw, H); }
+    else { ctx.rect(0, 0, W, folge.oy); ctx.rect(0, folge.oy + folge.rh, W, H - folge.oy - folge.rh); }
+    ctx.clip();
+    ctx.drawImage(klein, (W - folge.rw * sc) / 2, (H - folge.rh * sc) / 2, folge.rw * sc, folge.rh * sc);
     ctx.fillStyle = 'rgba(5,6,10,.55)'; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
   }
-  ctx.drawImage(bm, (W - w) / 2, (H - h) / 2, w, h);
+  ctx.drawImage(bm, folge.ox, folge.oy);
 }
 
 /* ── Vorspann ────────────────────────────────────────────────────────── */
@@ -444,65 +489,24 @@ let titelBereitOk = () => {};
 const titelBereit = new Promise((ok) => { titelBereitOk = ok; });
 async function titelStarten() {
   if (!mitTitel) return;
-  const name = hoch ? 'hoch' : 'quer';
-  let m = null;
-  try { const r = await fetch(`titel/${name}/manifest.json`); if (r.ok) m = await r.json(); } catch (e) {}
+  const m = await folgeStart(titel, hoch ? 'hoch' : 'quer');
   if (!m) { document.documentElement.classList.remove('mit-titel'); titelBereitOk(); return; }
-  const brauchtVoll = (hoch ? innerHeight : innerWidth) * dpr > m.halb.breite * 1.15;
-  const satz = brauchtVoll ? 'voll' : 'halb';
-  titel.pfad = `titel/${name}/${satz}/`;
-  titel.n = m.bilder;
   titel.halt = m.halt != null ? m.halt : 39;   // Haltebild = Bild 40 in render/titel.py: erstes Wort steht lesbar
-  titel.bilder = new Array(titel.n).fill(null);
-  for (let k = 0; k < 4; k++) titelNaechstes();
 }
-function titelNaechstes() {
-  if (!titel.n) return;
-  const cur = titel.soll;
-  let best = -1, bestKosten = Infinity;
-  for (const schritt of [8, 4, 2, 1]) {
-    for (let i = 0; i < titel.n; i += schritt) {
-      if (titel.bilder[i] || titel.laden.has(i)) continue;
-      const kosten = Math.abs(i - cur);
-      if (kosten < bestKosten) { bestKosten = kosten; best = i; }
-    }
-    if (best >= 0) break;
-  }
-  if (best < 0) return;
-  const i = best;
-  titel.laden.add(i);
-  fetch(titel.pfad + String(i).padStart(4, '0') + '.webp')
-    .then((r) => r.ok ? r.blob() : Promise.reject())
-    .then((b) => createImageBitmap(b))
-    .then((bm) => {
-      titel.bilder[i] = bm; titel.fertig++;
-      if (!titel.bereit && titel.fertig >= Math.ceil(titel.n / 6)) { titel.bereit = true; titelBereitOk(); }
-    })
-    .catch(() => {})
-    .finally(() => { titel.laden.delete(i); titelNaechstes(); });
-}
-/* Bildnummer: der Anflug laeuft mit der Zeit bis zum Haltebild, der Vorbeizug mit dem Scrollweg */
+/* Bildnummer: der Anflug laeuft mit der Zeit bis zum Haltebild, der Vorbeiflug mit dem Scrollweg */
 function titelStand(now, p) {
   if (!titel.bereit) return -1;
   if (!titel.t0) titel.t0 = now + 150;
   const an = klemm((now - titel.t0) / 3200) * titel.halt;
   const weg = p > .001 ? titel.halt + klemm(p / P_TITEL) * (titel.n - 1 - titel.halt) : 0;
-  titel.soll = Math.round(Math.max(an, weg));
-  return titel.soll;
+  return Math.round(Math.max(an, weg));
 }
 function titelZeichnen(wunsch) {
-  let i = -1;
-  for (let d = 0; d < titel.n; d++) {
-    if (wunsch - d >= 0 && titel.bilder[wunsch - d]) { i = wunsch - d; break; }
-    if (wunsch + d < titel.n && titel.bilder[wunsch + d]) { i = wunsch + d; break; }
-  }
+  const [i, bm] = wahl(titel, wunsch);
   if (i < 0 || i === titel.zuletzt) return;
   titel.zuletzt = i;
-  const bm = titel.bilder[i];
-  const W = elTitel.width, H = elTitel.height;
-  tctx.clearRect(0, 0, W, H);
-  const s = Math.min(W / bm.width, H / bm.height);      // dieselbe Einpassung wie die Buehne
-  tctx.drawImage(bm, (W - bm.width * s) / 2, (H - bm.height * s) / 2, bm.width * s, bm.height * s);
+  tctx.clearRect(0, 0, elTitel.width, elTitel.height);
+  tctx.drawImage(bm, titel.ox, titel.oy);
   elTitel.classList.add('da');
 }
 
@@ -524,20 +528,19 @@ for (const t of tafeln) {
 /* Zeichnet den Ausschnitt der aktuellen Szene hinter dem Panel, um 9 % vergroessert:
    die Kante bricht das Bild sichtbar, so liest das Auge Glas statt Nebel. */
 function linseZeichnen(t) {
-  if (!folge.bereit || zuletzt < 0 || !folge.bilder[zuletzt]) { t.linse.classList.remove('da'); return; }
-  const bm = folge.bilder[zuletzt];
+  const bm = folge.bild;
+  if (!folge.bereit || !bm) { t.linse.classList.remove('da'); return; }
   const r = t.el.getBoundingClientRect();
   if (r.width < 10 || r.height < 10) return;
-  const cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+  /* kleine Linse: halbe Aufloesung reicht, sie wird ohnehin weichgezeichnet */
+  const cw = Math.max(2, Math.round(r.width * dpr / 2)), ch = Math.max(2, Math.round(r.height * dpr / 2));
   if (t.linse.width !== cw || t.linse.height !== ch) { t.linse.width = cw; t.linse.height = ch; }
-  const W = elLein.width, H = elLein.height;
-  const sc = Math.min(W / bm.width, H / bm.height);
-  const ox = (W - bm.width * sc) / 2, oy = (H - bm.height * sc) / 2;
+  if (t.bildZuletzt === bm && t.cwZuletzt === cw && Math.abs(t.topZuletzt - r.top) < 1) return;
+  t.bildZuletzt = bm; t.cwZuletzt = cw; t.topZuletzt = r.top;
   const zoom = 1.09;
-  const cx = (r.left + r.width / 2) * dpr, cy = (r.top + r.height / 2) * dpr;
-  const sw = cw / zoom, sh = ch / zoom;
-  const sx = (cx - sw / 2 - ox) / sc, sy = (cy - sh / 2 - oy) / sc;
-  t.lctx.drawImage(bm, sx, sy, sw / sc, sh / sc, 0, 0, cw, ch);
+  const cx = (r.left + r.width / 2) * dpr - folge.ox, cy = (r.top + r.height / 2) * dpr - folge.oy;
+  const sw = r.width * dpr / zoom, sh = r.height * dpr / zoom;
+  try { t.lctx.drawImage(bm, cx - sw / 2, cy - sh / 2, sw, sh, 0, 0, cw, ch); } catch (e) { return; }
   t.linse.classList.add('da');
 }
 const maus = { x: 0, y: 0 };
@@ -636,7 +639,7 @@ function schleife(now) {
   const ruhig = q > 1.03;
   elOutro.style.opacity = amEnde && !ruhig ? 1 : 0;
   elBuehne.classList.toggle('ruhig', ruhig);
-  if (ruhig && folge.bereit && zuletzt !== folge.n - 1) bildZeichnen(1);
+  if (ruhig && folge.bereit && folge.zuletzt !== folge.n - 1) bildZeichnen(1);
   elSpur.style.width = (klemm(p) * 100).toFixed(2) + '%';
   if (!hinweisWeg && p > .015) { hinweisWeg = true; elHinweis.style.opacity = 0; }
   glasStellen(q);
@@ -657,7 +660,7 @@ function los() {
 let folgeBereitOk = () => {};
 const folgeBereit = new Promise((ok) => { folgeBereitOk = ok; });
 elFilm.addEventListener('loadedmetadata', () => { if (elFilm.duration) dauer = elFilm.duration; });
-folgeStarten();
+if (!(navigator.connection && navigator.connection.saveData) && typeof createImageBitmap === 'function') folgeStart(folge, hoch ? 'hoch' : 'quer');
 titelStarten();
 Promise.all([
   Promise.race([
