@@ -46,6 +46,23 @@ img{max-width:100%}
 .buehne.ruhig .schleier{opacity:1}
 .buehne.ruhig .leinwand,.buehne.ruhig .film{filter:blur(6px) saturate(.6);transform:scale(1.04)}
 
+
+/* ── Start: Vorhang und Eröffnungssatz ───────────────────────────────── */
+.vorhang{position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,6,10,.42) 0%,rgba(5,6,10,0) 32%,rgba(5,6,10,0) 48%,rgba(5,6,10,.82) 100%)}
+.start{position:fixed;left:clamp(18px,4vw,56px);right:clamp(18px,4vw,56px);bottom:clamp(64px,11vh,120px);z-index:11;
+  pointer-events:none;will-change:opacity,transform}
+.start .k{font:500 11px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:#b4b8c4;margin:0 0 18px}
+.start h1{font:700 clamp(30px,4.3vw,66px)/1.04 var(--didone);margin:0;max-width:17ch;letter-spacing:-.005em;
+  color:#f4f5f8;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.start .strich{display:block;width:72px;height:1px;margin:26px 0 0;
+  background:linear-gradient(90deg,#f4f5f8,rgba(244,245,248,0))}
+.hinweis{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hinweis i{display:block;width:1px;height:38px;background:linear-gradient(180deg,rgba(233,235,241,0),#e9ebf1);
+  animation:fallen 1.8s ease-in-out infinite}
+@keyframes fallen{0%{transform:scaleY(0);transform-origin:top;opacity:0}40%{transform:scaleY(1);transform-origin:top;opacity:1}
+  100%{transform:scaleY(0);transform-origin:bottom;opacity:0}}
+
 /* ── Kopf ─────────────────────────────────────────────────────────────── */
 .kopf{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;
   justify-content:space-between;padding:22px clamp(18px,3vw,40px);pointer-events:none}
@@ -77,20 +94,21 @@ img{max-width:100%}
 .glas{position:absolute;transform-style:preserve-3d;will-change:transform,opacity,filter;
   opacity:0;pointer-events:none}
 .glas.aktiv{pointer-events:auto}
-.tafel{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 60%,rgba(255,255,255,.07));
-  border:1px solid rgba(255,255,255,.18);border-radius:22px;
-  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
-  box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06);
-  padding:clamp(22px,2.6vw,38px) clamp(24px,3vw,44px);color:var(--chrom);position:relative;overflow:hidden}
+.tafel{background:linear-gradient(135deg,rgba(9,11,17,.66),rgba(9,11,17,.50) 55%,rgba(9,11,17,.62));
+  border:1px solid rgba(255,255,255,.22);border-radius:22px;
+  backdrop-filter:blur(26px) saturate(130%);-webkit-backdrop-filter:blur(26px) saturate(130%);
+  box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.05);
+  padding:clamp(22px,2.6vw,38px) clamp(24px,3vw,44px);color:#f4f5f8;position:relative;overflow:hidden;
+  text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .tafel::before{content:'';position:absolute;inset:-40% -20% auto -20%;height:60%;pointer-events:none;
-  background:radial-gradient(60% 60% at 30% 30%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+  background:radial-gradient(60% 60% at 30% 30%,rgba(255,255,255,.10),rgba(255,255,255,0) 70%)}
 .tafel::after{content:'';position:absolute;left:8%;right:8%;top:0;height:1px;pointer-events:none;
   background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0))}
-.tafel .k{font:500 10px/1 var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--grau);margin:0 0 14px}
+.tafel .k{font:500 10px/1 var(--mono);letter-spacing:.32em;text-transform:uppercase;color:#b4b8c4;margin:0 0 14px}
 .tafel h2,.tafel h1{font-family:var(--didone);font-weight:700;margin:0;letter-spacing:-.005em;text-wrap:balance}
 .tafel h1{font-size:clamp(34px,4.6vw,64px);line-height:1.02}
 .tafel h2{font-size:clamp(26px,3vw,42px);line-height:1.08}
-.tafel p{margin:14px 0 0;font:400 clamp(14px,1.15vw,17px)/1.55 var(--clean);color:#c9ccd6;max-width:34ch}
+.tafel p{margin:14px 0 0;font:400 clamp(15px,1.2vw,18px)/1.55 var(--clean);color:#e3e5ec;max-width:34ch}
 
 /* Das Wort beim Zuschlagen */
 .zack{position:absolute;left:50%;top:71%;transform:translate(-50%,-50%);
@@ -125,12 +143,12 @@ img{max-width:100%}
 .karte .tafel{height:100%}
 .karte .nr{font:500 11px/1 var(--mono);letter-spacing:.3em;color:var(--grau);margin:0 0 26px}
 .karte h3{font:700 clamp(22px,2.1vw,30px)/1.1 var(--didone);margin:0 0 12px}
-.karte p{margin:0;font:400 15px/1.6 var(--clean);color:#c9ccd6}
+.karte p{margin:0;font:400 15px/1.6 var(--clean);color:#e3e5ec}
 .breit{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(14px,1.8vw,24px);align-items:stretch}
 .tafel p.zitat{font:700 clamp(30px,3.6vw,50px)/1.1 var(--didone);margin:0;max-width:none;color:var(--chrom);text-wrap:balance}
 .breit .karte .tafel{display:flex;flex-direction:column;justify-content:center}
 .liste{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.liste li{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;font:400 15px/1.55 var(--clean);color:#c9ccd6;
+.liste li{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;font:400 15px/1.55 var(--clean);color:#e3e5ec;
   padding:14px 0;border-top:1px solid var(--linie)}
 .liste li:last-child{border-bottom:1px solid var(--linie)}
 .liste li b{font:500 15px/1.4 var(--clean);color:var(--chrom);display:block}
@@ -153,7 +171,9 @@ footer nav a:hover{color:var(--chrom)}
   .tafel{border-radius:18px;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
   .tafel p{max-width:none}
   .kopf .kontakt{display:none}
-  .hinweis{bottom:5vh}
+  .hinweis{bottom:4vh}
+  .start{bottom:14vh}
+  .start h1{font-size:clamp(26px,7.4vw,34px)}
 }
 @media (prefers-reduced-motion:reduce){
   .karte,.karte.da{transition:none;transform:none;opacity:1}
@@ -169,7 +189,14 @@ footer nav a:hover{color:var(--chrom)}
   <video class="film" id="film" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <canvas class="leinwand" id="leinwand" aria-hidden="true"></canvas>
   <video class="outro" id="outro" muted playsinline preload="auto" src="abspann.mp4" disablepictureinpicture disableremoteplayback></video>
+  <div class="vorhang" id="vorhang"></div>
   <div class="schleier"></div>
+</div>
+
+<div class="start" id="start">
+  <p class="k">Zack Studio · Schnitt für Agenturen</p>
+  <h1>Quantität und Qualität schließen sich bei Shortform nicht länger aus.</h1>
+  <span class="strich"></span>
 </div>
 
 <header class="kopf">
@@ -181,7 +208,7 @@ footer nav a:hover{color:var(--chrom)}
 <div class="raum" id="raum">
   <div class="zack" id="zack" aria-hidden="true">ZACK</div>
 
-  <section class="glas" data-von=".035" data-bis=".185" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(540px,86vw)" data-seite="-1">
+  <section class="glas" data-von=".06" data-bis=".20" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(540px,86vw)" data-seite="-1">
     <div class="tafel">
       <p class="k">Zack Studio</p>
       <h1>Shortform-Videos in&nbsp;Serie.</h1>
@@ -232,7 +259,7 @@ footer nav a:hover{color:var(--chrom)}
 
 <div class="weg" id="weg"></div>
 <div class="spur" aria-hidden="true"><i id="spur"></i></div>
-<div class="hinweis" id="hinweis" aria-hidden="true">Scrollen</div>
+<div class="hinweis" id="hinweis" aria-hidden="true"><span>Scrollen</span><i></i></div>
 
 <main class="seite" id="seite">
   <section class="abschnitt" id="ablauf">
@@ -307,7 +334,7 @@ const glatt = (t) => t * t * (3 - 2 * t);
 const $ = (id) => document.getElementById(id);
 const elBuehne = $('buehne'), elFilm = $('film'), elLein = $('leinwand'), elOutro = $('outro');
 const elSpur = $('spur'), elBalken = $('balken'), elLaden = $('laden'), elHinweis = $('hinweis');
-const elRaum = $('raum'), elZack = $('zack'), elWeg = $('weg');
+const elRaum = $('raum'), elZack = $('zack'), elWeg = $('weg'), elStart = $('start'), elVorhang = $('vorhang');
 const ctx = elLein.getContext('2d', { alpha: false, desynchronized: true });
 
 const hoch = innerWidth / innerHeight < .9;
@@ -472,12 +499,22 @@ const beobachter = new IntersectionObserver((eintraege) => {
 for (const k of document.querySelectorAll('.karte')) beobachter.observe(k);
 
 /* ── Hauptschleife ───────────────────────────────────────────────────── */
-let hinweisWeg = false;
-function schleife() {
+let hinweisWeg = false, t0 = 0;
+function schleife(now) {
   requestAnimationFrame(schleife);
   ist += (ziel - ist) * .12;
   const p = ist;
-  const t01 = klemm(p / SCHNITT);
+  let t01 = klemm(p / SCHNITT);
+  /* Vor dem ersten Scrollen schwebt die Kamera langsam an (Bild 0 bis 10),
+     damit der Startschirm lebt. Sobald gescrollt wird, zaehlt nur der Weg. */
+  if (!t0) t0 = now || performance.now();
+  const anlauf = klemm(((now || performance.now()) - t0 - 600) / 9000) * (10 / 299);
+  if (p < .035) t01 = Math.max(t01, anlauf * (1 - p / .035));
+  /* Startschirm: Satz und Vorhang loesen sich auf den ersten Prozenten auf */
+  const auf = klemm(p / .07);
+  elStart.style.opacity = (1 - glatt(auf)).toFixed(3);
+  elStart.style.transform = `translateY(${(auf * 28).toFixed(1)}px)`;
+  elVorhang.style.opacity = (1 - glatt(klemm(p / .12))).toFixed(3);
 
   if (folge.bereit) bildZeichnen(t01);
   else {
@@ -498,7 +535,7 @@ function schleife() {
   elBuehne.classList.toggle('ruhig', ruhig);
   if (ruhig && folge.bereit && zuletzt !== folge.n - 1) bildZeichnen(1);
   elSpur.style.width = (klemm(p) * 100).toFixed(2) + '%';
-  if (!hinweisWeg && p > .02) { hinweisWeg = true; elHinweis.style.opacity = 0; }
+  if (!hinweisWeg && p > .015) { hinweisWeg = true; elHinweis.style.opacity = 0; }
   glasStellen(p);
 }
 
