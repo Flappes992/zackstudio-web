@@ -50,6 +50,12 @@ img{max-width:100%}
 /* ── Start: Vorhang und Eröffnungssatz ───────────────────────────────── */
 .vorhang{position:absolute;inset:0;z-index:5;pointer-events:none;
   background:linear-gradient(180deg,rgba(5,6,10,.42) 0%,rgba(5,6,10,0) 32%,rgba(5,6,10,0) 48%,rgba(5,6,10,.82) 100%)}
+.dunkel{position:absolute;inset:0;z-index:6;pointer-events:none;background:#07080c;opacity:0}
+.titel{position:absolute;inset:0;z-index:7;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.titel.da{opacity:1}
+/* Mit Vorspann traegt die gerenderte Chromschrift den Satz; die HTML-Fassung bleibt fuer Leser ohne Bilder */
+.mit-titel .start h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
+.mit-titel .start .strich{display:none}
 .start{position:fixed;left:clamp(18px,4vw,56px);right:clamp(18px,4vw,56px);bottom:clamp(64px,11vh,120px);z-index:11;
   pointer-events:none;will-change:opacity,transform}
 .start .k{display:flex;align-items:center;gap:14px;font:500 11px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:#c3c7d2;margin:0 0 20px}
@@ -217,6 +223,8 @@ footer nav a:hover{color:var(--chrom)}
   <canvas class="leinwand" id="leinwand" aria-hidden="true"></canvas>
   <video class="outro" id="outro" muted playsinline preload="auto" src="abspann.mp4" disablepictureinpicture disableremoteplayback></video>
   <div class="vorhang" id="vorhang"></div>
+  <div class="dunkel" id="dunkel"></div>
+  <canvas class="titel" id="titel" aria-hidden="true"></canvas>
   <div class="schleier"></div>
 </div>
 
@@ -235,7 +243,7 @@ footer nav a:hover{color:var(--chrom)}
 <div class="raum" id="raum">
   <div class="zack" id="zack" aria-hidden="true">ZACK</div>
 
-  <section class="glas" data-von=".06" data-bis=".20" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(540px,86vw)" data-seite="-1">
+  <section class="glas" data-von=".25" data-bis=".34" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(540px,86vw)" data-seite="-1">
     <div class="tafel">
       <p class="k">Zack Studio</p>
       <h1>Shortform-Videos in&nbsp;Serie.</h1>
@@ -243,21 +251,21 @@ footer nav a:hover{color:var(--chrom)}
     </div>
   </section>
 
-  <section class="glas" data-von=".26" data-bis=".38" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(380px,84vw)" data-seite="-1">
+  <section class="glas" data-von=".33" data-bis=".43" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(380px,84vw)" data-seite="-1">
     <div class="tafel">
       <p class="k">01 · Material</p>
       <h2>Sie senden den Rohschnitt.</h2>
       <p>Podcasts, Interviews, Keynotes, Drehtage. Alles, was Ihre Kunden ohnehin produzieren.</p>
     </div>
   </section>
-  <section class="glas" data-von=".345" data-bis=".465" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(380px,84vw)" data-seite="0">
+  <section class="glas" data-von=".405" data-bis=".505" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(380px,84vw)" data-seite="0">
     <div class="tafel">
       <p class="k">02 · Schnitt</p>
       <h2>Wir schneiden in Serie.</h2>
       <p>Hook, Untertitel, Rhythmus, Farbe. Jeder Clip nach Ihrer Vorgabe, keiner sieht nach uns aus.</p>
     </div>
   </section>
-  <section class="glas" data-von=".43" data-bis=".55" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(380px,84vw)" data-seite="1">
+  <section class="glas" data-von=".48" data-bis=".58" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(380px,84vw)" data-seite="1">
     <div class="tafel">
       <p class="k">03 · Ausspielung</p>
       <h2>Fertig für jede Plattform.</h2>
@@ -265,7 +273,7 @@ footer nav a:hover{color:var(--chrom)}
     </div>
   </section>
 
-  <section class="glas" data-von=".56" data-bis=".73" data-x="50" data-y="50" data-w="min(620px,88vw)" data-seite="0">
+  <section class="glas" data-von=".60" data-bis=".745" data-x="50" data-y="50" data-w="min(620px,88vw)" data-seite="0">
     <div class="tafel" style="text-align:center">
       <p class="k">Kapazität</p>
       <h2>Zehn Clips im Monat oder hundert.</h2>
@@ -362,10 +370,16 @@ const $ = (id) => document.getElementById(id);
 const elBuehne = $('buehne'), elFilm = $('film'), elLein = $('leinwand'), elOutro = $('outro');
 const elSpur = $('spur'), elBalken = $('balken'), elLaden = $('laden'), elHinweis = $('hinweis');
 const elRaum = $('raum'), elZack = $('zack'), elWeg = $('weg'), elStart = $('start'), elVorhang = $('vorhang');
+const elTitel = $('titel'), elDunkel = $('dunkel');
 const ctx = elLein.getContext('2d', { alpha: false, desynchronized: true });
+const tctx = elTitel.getContext('2d');
 
 const hoch = innerWidth / innerHeight < .9;
 const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Vorspann: der Leitsatz als gerenderte Chromschrift, die heranfliegt und ueber den Betrachter hinwegzieht */
+const mitTitel = !reduziert && typeof createImageBitmap === 'function' && !(navigator.connection && navigator.connection.saveData);
+if (mitTitel) document.documentElement.classList.add('mit-titel');
+const P_TITEL = .20;           // Scrollweg, auf dem die Woerter einzeln vorbeifliegen (sechs Takte)
 elFilm.src = hoch ? 'strecke-hoch.mp4' : 'strecke.mp4';
 elFilm.addEventListener('error', () => {
   if (!elFilm.dataset.ersatz) { elFilm.dataset.ersatz = '1';
@@ -392,6 +406,7 @@ if (!reduziert && window.Lenis) {
 
 /* ── Bilderfolge ─────────────────────────────────────────────────────── */
 const folge = { bereit: false, n: 0, bilder: [], laden: new Set(), fertig: 0, pfad: '', b: 0, h: 0 };
+const titel = { bereit: false, n: 0, bilder: [], laden: new Set(), fertig: 0, pfad: '', halt: 39, t0: 0, soll: 0, zuletzt: -1, dunkel: 0 };
 let dpr = Math.min(devicePixelRatio || 1, 2);
 let zuletzt = -1;
 function messen() {
@@ -399,7 +414,9 @@ function messen() {
   elLein.width = Math.round(innerWidth * dpr);
   elLein.height = Math.round(innerHeight * dpr);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  zuletzt = -1;
+  elTitel.width = elLein.width; elTitel.height = elLein.height;
+  tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+  zuletzt = -1; titel.zuletzt = -1;
 }
 messen();
 
@@ -469,6 +486,73 @@ function bildZeichnen(t01) {
     ctx.restore();
   }
   ctx.drawImage(bm, (W - w) / 2, (H - h) / 2, w, h);
+}
+
+/* ── Vorspann ────────────────────────────────────────────────────────── */
+let titelBereitOk = () => {};
+const titelBereit = new Promise((ok) => { titelBereitOk = ok; });
+async function titelStarten() {
+  if (!mitTitel) return;
+  const name = hoch ? 'hoch' : 'quer';
+  let m = null;
+  try { const r = await fetch(`titel/${name}/manifest.json`); if (r.ok) m = await r.json(); } catch (e) {}
+  if (!m) { document.documentElement.classList.remove('mit-titel'); titelBereitOk(); return; }
+  const brauchtVoll = (hoch ? innerHeight : innerWidth) * dpr > m.halb.breite * 1.15;
+  const satz = brauchtVoll ? 'voll' : 'halb';
+  titel.pfad = `titel/${name}/${satz}/`;
+  titel.n = m.bilder;
+  titel.halt = m.halt != null ? m.halt : 39;   // Haltebild = Bild 40 in render/titel.py: erstes Wort steht lesbar
+  titel.bilder = new Array(titel.n).fill(null);
+  for (let k = 0; k < 4; k++) titelNaechstes();
+}
+function titelNaechstes() {
+  if (!titel.n) return;
+  const cur = titel.soll;
+  let best = -1, bestKosten = Infinity;
+  for (const schritt of [8, 4, 2, 1]) {
+    for (let i = 0; i < titel.n; i += schritt) {
+      if (titel.bilder[i] || titel.laden.has(i)) continue;
+      const kosten = Math.abs(i - cur);
+      if (kosten < bestKosten) { bestKosten = kosten; best = i; }
+    }
+    if (best >= 0) break;
+  }
+  if (best < 0) return;
+  const i = best;
+  titel.laden.add(i);
+  fetch(titel.pfad + String(i).padStart(4, '0') + '.webp')
+    .then((r) => r.ok ? r.blob() : Promise.reject())
+    .then((b) => createImageBitmap(b))
+    .then((bm) => {
+      titel.bilder[i] = bm; titel.fertig++;
+      if (!titel.bereit && titel.fertig >= Math.ceil(titel.n / 6)) { titel.bereit = true; titelBereitOk(); }
+    })
+    .catch(() => {})
+    .finally(() => { titel.laden.delete(i); titelNaechstes(); });
+}
+/* Bildnummer: der Anflug laeuft mit der Zeit bis zum Haltebild, der Vorbeizug mit dem Scrollweg */
+function titelStand(now, p) {
+  if (!titel.bereit) return -1;
+  if (!titel.t0) titel.t0 = now + 150;
+  const an = klemm((now - titel.t0) / 3200) * titel.halt;
+  const weg = p > .001 ? titel.halt + klemm(p / P_TITEL) * (titel.n - 1 - titel.halt) : 0;
+  titel.soll = Math.round(Math.max(an, weg));
+  return titel.soll;
+}
+function titelZeichnen(wunsch) {
+  let i = -1;
+  for (let d = 0; d < titel.n; d++) {
+    if (wunsch - d >= 0 && titel.bilder[wunsch - d]) { i = wunsch - d; break; }
+    if (wunsch + d < titel.n && titel.bilder[wunsch + d]) { i = wunsch + d; break; }
+  }
+  if (i < 0 || i === titel.zuletzt) return;
+  titel.zuletzt = i;
+  const bm = titel.bilder[i];
+  const W = elTitel.width, H = elTitel.height;
+  tctx.clearRect(0, 0, W, H);
+  const s = Math.min(W / bm.width, H / bm.height);      // dieselbe Einpassung wie die Buehne
+  tctx.drawImage(bm, (W - bm.width * s) / 2, (H - bm.height * s) / 2, bm.width * s, bm.height * s);
+  elTitel.classList.add('da');
 }
 
 /* ── Glas im Raum ────────────────────────────────────────────────────── */
@@ -572,10 +656,18 @@ function schleife(now) {
   const anlauf = klemm(((now || performance.now()) - t0 - 600) / 9000) * (10 / 299);
   if (p < .035) t01 = Math.max(t01, anlauf * (1 - p / .035));
   /* Startschirm: Satz und Vorhang loesen sich auf den ersten Prozenten auf */
-  const auf = klemm(p / .07);
+  const auf = klemm(p / (mitTitel ? P_TITEL : .07));
   elStart.style.opacity = (1 - glatt(auf)).toFixed(3);
   elStart.style.transform = `translateY(${(auf * 28).toFixed(1)}px)`;
-  elVorhang.style.opacity = (1 - glatt(klemm(p / .12))).toFixed(3);
+  elVorhang.style.opacity = (1 - glatt(klemm(p / (mitTitel ? P_TITEL + .02 : .12)))).toFixed(3);
+  /* Vorspann: Saal abdunkeln, Satz zeichnen; mit dem Vorbeizug geht das Licht auf der Buehne an */
+  if (mitTitel) {
+    const i = titelStand(now || performance.now(), p);
+    if (i >= 0) titelZeichnen(i);
+    const soll = titel.bereit ? .58 * (1 - glatt(klemm((p - (P_TITEL - .035)) / .045))) : 0;
+    titel.dunkel += (soll - titel.dunkel) * .08;
+    elDunkel.style.opacity = titel.dunkel.toFixed(3);
+  }
 
   if (folge.bereit) bildZeichnen(t01);
   else {
@@ -616,10 +708,14 @@ let folgeBereitOk = () => {};
 const folgeBereit = new Promise((ok) => { folgeBereitOk = ok; });
 elFilm.addEventListener('loadedmetadata', () => { if (elFilm.duration) dauer = elFilm.duration; });
 folgeStarten();
-Promise.race([
-  new Promise((ok) => elFilm.addEventListener('canplaythrough', ok, { once: true })),
-  folgeBereit,
-  new Promise((ok) => setTimeout(ok, 9000)),
+titelStarten();
+Promise.all([
+  Promise.race([
+    new Promise((ok) => elFilm.addEventListener('canplaythrough', ok, { once: true })),
+    folgeBereit,
+    new Promise((ok) => setTimeout(ok, 9000)),
+  ]),
+  mitTitel ? Promise.race([titelBereit, new Promise((ok) => setTimeout(ok, 6000))]) : Promise.resolve(),
 ]).then(los);
 </script>
 </body>
