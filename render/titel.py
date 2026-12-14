@@ -42,7 +42,7 @@ S.render.engine = 'CYCLES'
 S.cycles.device = 'CPU'
 S.cycles.samples = SAMPLES
 S.cycles.use_adaptive_sampling = True
-S.cycles.adaptive_threshold = 0.02
+S.cycles.adaptive_threshold = 0.012
 S.cycles.use_denoising = True
 S.cycles.denoiser = 'OPENIMAGEDENOISE'
 S.cycles.denoising_use_gpu = False
@@ -54,7 +54,7 @@ S.render.resolution_percentage = 100
 S.render.fps = FPS
 S.frame_start, S.frame_end = 1, BILDER
 S.render.use_motion_blur = True
-S.render.motion_blur_shutter = 0.25
+S.render.motion_blur_shutter = 0.15      # kurz: beim Scrollen steht jedes Bild einzeln, es muss scharf sein
 S.render.film_transparent = True
 S.view_settings.view_transform = 'AgX'
 S.view_settings.look = 'AgX - Medium High Contrast'
@@ -214,7 +214,7 @@ for takt, liste in enumerate(TAKTE):
         cu.align_x = 'CENTER'
         cu.align_y = 'CENTER'
         cu.size = 1.0
-        cu.resolution_u = 10
+        cu.resolution_u = 14
         cu.fill_mode = 'BOTH'
         cu.materials.append(CHROM)
         o = bpy.data.objects.new(wort, cu)
@@ -243,7 +243,7 @@ for w in woerter:
     cu.size = EM
     cu.extrude = 0.055 * EM                       # Tiefe insgesamt 11 % des Gevierts
     cu.bevel_depth = 0.0045 * EM                  # kleine Fase: die Kante fängt das Licht
-    cu.bevel_resolution = 2
+    cu.bevel_resolution = 4
 bpy.context.view_layer.update()
 # Platz im Takt (lx, lz), bezogen auf die Achse
 for takt, liste in enumerate(TAKTE):
