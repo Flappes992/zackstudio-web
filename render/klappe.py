@@ -465,17 +465,9 @@ for i in range(N):
 # Choreografie der Platten
 for i, p in enumerate(platten):
     jitter = random.randint(-7, 7)
-    if i < 10:
-        # Vorboten: schweben waehrend der Ankunft weit hinten im Raum, leicht
-        # unscharf - der Raum lebt schon, bevor etwas passiert.
-        fern = Vector((random.uniform(-2.4, 2.4), t_mitte_y + random.uniform(0.2, 1.6), random.uniform(-4.5, -2.5)))
-        key(p, 'location', 1, fern)
-        key(p, 'location', T_SCHLAG, fern + Vector((random.uniform(-.25, .25), random.uniform(.05, .3), 0)))
-        key(p, 'scale', 1, (0.9,) * 3)
-        key(p, 'scale', T_SCHLAG + 4 + jitter, (0.9,) * 3)
-        key(p, 'rotation_euler', 1, (0, random.uniform(-.6, .6), random.uniform(-.1, .1)))
-    else:
-        # im Innern der Klappe, unsichtbar klein
+    if True:
+        # Alle Platten stecken bis zum Schlag unsichtbar klein in der Klappe. Die frueheren zehn „Vorboten"
+        # weit hinten im Raum sahen mit der weiten Kamera wie Krümel aus, bevor etwas passiert.
         start = Vector((random.uniform(-t_w * .4, t_w * .4), t_mitte_y + random.uniform(-t_h * .4, t_h * .4), -0.01))
         key(p, 'location', 1, start)
         key(p, 'scale', 1, (0.001,) * 3)
