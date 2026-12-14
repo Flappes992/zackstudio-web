@@ -32,7 +32,8 @@ TAKTE = [['Quantität'], ['und', 'Qualität'], ['schließen', 'sich'], ['bei', '
 T_ANFLUG, JE_TAKT = 40, 20
 BILDER, FPS = T_ANFLUG + JE_TAKT * len(TAKTE) + 4, 30          # 164
 D_START, D_HALT, ABSTAND = 40.0, 6.0, 5.0                      # Kolonnenstart, Haltepunkt, Taktabstand in der Tiefe
-D_FERN, D_NAH = 18.0, 7.5                                      # dazwischen richtet sich ein Wort auf und zieht zur Achse: aufrecht und mittig, sobald es lesbar groß wird
+D_FERN, D_NAH = 18.0, 9.0                                      # dazwischen richtet sich ein Wort auf (aufrecht ab Lesegröße)
+B_FERN, B_NAH = 11.5, 7.0                                      # dazwischen zieht es von außen auf die Achse: erst, wenn das Wort davor fast durch ist
 BRENNWEITE = float(ARGS.get('brennweite', 35 if not HOCH else 28))
 
 # ───────────────────────────── Grundlagen ─────────────────────────────
@@ -278,9 +279,11 @@ def kolonne(f):
 def lage(w, f):
     """Ort, Drehung, Deckkraft eines Wortes im Bild f."""
     d = kolonne(f) + w['takt'] * ABSTAND
-    g = glatt((d - D_NAH) / (D_FERN - D_NAH))              # 0 nah (auf der Achse, aufrecht) … 1 fern (Kosmos)
-    # Kosmos: Bahn seitlich der Achse, weit draußen jenseits des Bildrands, zur Kamera hin eingefangen
-    weite = HALBWINKEL * w['weite'] * d * g
+    g = glatt((d - D_NAH) / (D_FERN - D_NAH))              # Drehung: 0 aufrecht … 1 taumelnd (Kosmos)
+    gb = glatt((d - B_NAH) / (B_FERN - B_NAH))             # Bahn: 0 auf der Achse … 1 weit draußen am Bildrand
+    # Kosmos: Bahn seitlich der Achse, weit draußen jenseits des Bildrands, zur Kamera hin eingefangen.
+    # Der nächste Takt bleibt draußen, solange der aktuelle noch gelesen wird, sonst stehen zwei Wörter ineinander.
+    weite = HALBWINKEL * w['weite'] * d * gb
     ox, oz = w['richtung'][0] * weite, w['richtung'][1] * weite
     ort = Vector((w['lx'] + ox, d, w['lz'] + oz))
     achse, winkel = w['taumel']

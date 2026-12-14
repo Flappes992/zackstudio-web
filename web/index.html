@@ -22,7 +22,7 @@
   --didone:"Bodoni Moda",Didot,"Playfair Display",Georgia,serif;
   --clean:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --weg:900vh;
+  --weg:1000vh;
 }
 *{box-sizing:border-box}
 html{background:var(--nacht);scroll-behavior:auto}
@@ -67,8 +67,8 @@ img{max-width:100%}
   justify-content:space-between;padding:22px clamp(18px,3vw,40px);pointer-events:none}
 .kopf > *{pointer-events:auto}
 .marke img{width:clamp(78px,8vw,110px);height:auto;display:block}
-.kopf .kontakt{font:500 11px/1 var(--clean);letter-spacing:.26em;text-transform:uppercase;
-  color:var(--grau);text-decoration:none;padding:12px 16px;border:1px solid var(--linie);
+.kopf .kontakt{font:500 13px/1 var(--clean);letter-spacing:-.005em;
+  color:#f5f5f7;text-decoration:none;padding:11px 16px;border:1px solid rgba(255,255,255,.18);
   border-radius:999px;background:rgba(5,6,10,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   transition:color .25s,border-color .25s}
 .kopf .kontakt:hover{color:var(--chrom);border-color:rgba(233,235,241,.5)}
@@ -93,44 +93,22 @@ img{max-width:100%}
 .glas{position:absolute;transform-style:preserve-3d;will-change:transform,opacity,filter;
   opacity:0;pointer-events:none}
 .glas.aktiv{pointer-events:auto}
-.tafel{position:relative;overflow:hidden;border-radius:18px;color:#f6f7fa;
-  padding:clamp(24px,2.8vw,40px) clamp(26px,3.2vw,46px);
-  /* klares Glas: wenig Milch, dafuer dunkler Schatten unter dem Text und ein Lichtverlauf wie auf echter Scheibe */
-  background:
-    radial-gradient(120% 110% at 10% 90%,rgba(5,6,10,.55) 0%,rgba(5,6,10,.30) 48%,rgba(5,6,10,.08) 76%),
-    linear-gradient(160deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 55%,rgba(0,0,0,.10) 100%);
-  backdrop-filter:blur(12px) saturate(130%) brightness(.72) contrast(1.06);-webkit-backdrop-filter:blur(12px) saturate(130%) brightness(.72) contrast(1.06);
-  /* Kanten: helle Lichtkante oben links, dunkle Kante unten rechts, Hauchlinie aussen = Scheibendicke */
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.30),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.55),
-    inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(0,0,0,.24),
-    inset 0 0 46px rgba(0,0,0,.22),
-    0 0 0 1px rgba(0,0,0,.55),0 60px 120px -34px rgba(0,0,0,.7),0 18px 40px -20px rgba(0,0,0,.5);
-  text-shadow:0 1px 1px rgba(0,0,0,.45),0 0 28px rgba(0,0,0,.25)}
-/* Linse: die Szene hinter der Scheibe, leicht vergroessert und gebrochen (echte Scheibe statt Milchglas) */
+/* Dunkles Milchglas, ruhig und klar: die Linse dahinter liefert die Unschaerfe (kein backdrop-filter, das ruckelt auf
+   schwachen Rechnern), darueber eine dunkle Toenung fuer Kontrast und eine Haarlinie als Kante. */
+.tafel{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;color:#f5f5f7;
+  padding:clamp(26px,3vw,44px) clamp(28px,3.4vw,48px);
+  background:rgba(20,21,26,.58);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.22),
+    0 40px 90px -34px rgba(0,0,0,.75),0 10px 30px -18px rgba(0,0,0,.5)}
 .tafel .linse{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:0;
-  filter:blur(1.2px) saturate(1.05) brightness(.68) contrast(1.08);opacity:0;transition:opacity .4s}
-.tafel .linse.da{opacity:.92}
-.tafel .rand{position:absolute;inset:6px;border:1px solid rgba(255,255,255,.12);border-radius:13px;pointer-events:none;z-index:2}
-.tafel > :not(.linse):not(.rand){position:relative;z-index:3}
-/* Glanz, der mit dem Zeiger wandert */
-.tafel::before{content:'';position:absolute;inset:-30% -45%;pointer-events:none;mix-blend-mode:screen;opacity:.85;z-index:1;
-  background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.14) 46%,rgba(255,255,255,.30) 50%,rgba(255,255,255,.08) 54%,rgba(255,255,255,0) 62%);
-  transform:translateX(calc(var(--mx,50%) - 50%));transition:transform .35s ease-out}
-/* Chromkante oben und feines Korn gegen Banding */
-.tafel::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.9;z-index:2;
-  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.95) 16%,rgba(186,191,203,.85) 50%,rgba(255,255,255,.95) 84%,rgba(255,255,255,0) 100%) top/100% 1px no-repeat,
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>") 0 0/180px 180px repeat;
-  background-blend-mode:normal,overlay}
-.tafel::after{opacity:.12}
-.tafel{isolation:isolate}
-.tafel .k{display:flex;align-items:center;gap:14px;font:500 10px/1 var(--mono);letter-spacing:.32em;text-transform:uppercase;color:#c3c7d2;margin:0 0 18px}
-.tafel .k::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.38),rgba(255,255,255,0))}
-.tafel h2,.tafel h1{font-family:var(--didone);font-weight:700;margin:0;letter-spacing:-.012em;text-wrap:balance;
-  background:linear-gradient(180deg,#ffffff 0%,#f6f7fa 60%,#d6dae3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(0 6px 18px rgba(0,0,0,.25))}
-.tafel h1{font-size:clamp(34px,4.6vw,64px);line-height:1.02}
-.tafel h2{font-size:clamp(26px,3vw,42px);line-height:1.08}
-.tafel p{margin:16px 0 0;font:400 clamp(15px,1.2vw,18px)/1.6 var(--clean);color:#eef0f4;max-width:34ch}
+  filter:blur(22px) saturate(1.25) brightness(.55);transform:scale(1.12);opacity:0;transition:opacity .4s}
+.tafel .linse.da{opacity:.95}
+.tafel > :not(.linse){position:relative;z-index:3}
+.tafel .k{font:500 12px/1 var(--clean);letter-spacing:.01em;color:#9a9ba2;margin:0 0 14px}
+.tafel h2,.tafel h1{font-family:var(--clean);font-weight:600;margin:0;letter-spacing:-.024em;text-wrap:balance;color:#f5f5f7}
+.tafel h1{font-size:clamp(30px,3.8vw,54px);line-height:1.05}
+.tafel h2{font-size:clamp(25px,3vw,42px);line-height:1.08}
+.tafel p{margin:14px 0 0;font:400 clamp(15px,1.2vw,18px)/1.5 var(--clean);color:#cfd1d6;max-width:36ch;letter-spacing:-.005em}
 
 /* Das Wort beim Zuschlagen */
 .zack{position:absolute;left:50%;top:71%;transform:translate(-50%,-50%);
@@ -141,41 +119,37 @@ img{max-width:100%}
   opacity:0;will-change:opacity,transform}
 
 /* Knopf, der dem Zeiger folgt */
-.knopf{display:inline-flex;align-items:center;gap:14px;margin-top:22px;padding:16px 24px;border-radius:999px;
-  text-decoration:none;font:500 13px/1 var(--clean);letter-spacing:.18em;text-transform:uppercase;color:#0b0c12;
-  background:linear-gradient(135deg,#ffffff,#d9dce5 55%,#f4f5f9);
-  box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.9);
-  transition:transform .18s ease-out,box-shadow .25s;will-change:transform}
-.knopf:hover{box-shadow:0 16px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+.knopf{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:15px 22px;border-radius:999px;
+  text-decoration:none;font:500 15px/1 var(--clean);letter-spacing:-.01em;color:#0b0c12;background:#f5f5f7;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .18s ease-out,box-shadow .25s,background .2s;will-change:transform}
+.knopf:hover{background:#fff}
 .knopf svg{width:16px;height:16px;transition:transform .25s}
 .knopf:hover svg{transform:translateX(4px)}
-.nebenzeile{display:block;margin-top:14px;font:400 12px/1.6 var(--mono);letter-spacing:.08em;color:var(--grau)}
+.nebenzeile{display:block;margin-top:16px;font:400 13px/1.6 var(--clean);color:var(--grau)}
 .nebenzeile a{text-decoration:none;border-bottom:1px solid var(--linie)}
 .nebenzeile a:hover{color:var(--chrom)}
 
 /* ── Seite unter dem Helden ───────────────────────────────────────────── */
 .seite{position:relative;z-index:12;padding:16vh 0 0;perspective:1400px}
 .abschnitt{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px) clamp(90px,14vh,160px)}
-.ueber{font:500 10px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:var(--grau);margin:0 0 18px}
-.titel{font:700 clamp(32px,4.4vw,60px)/1.05 var(--didone);margin:0 0 clamp(28px,4vh,48px);max-width:16ch;text-wrap:balance;letter-spacing:-.005em}
+.ueber{font:500 13px/1 var(--clean);color:var(--grau);margin:0 0 16px}
+.titel{font:600 clamp(30px,4vw,54px)/1.05 var(--clean);margin:0 0 clamp(28px,4vh,48px);max-width:18ch;text-wrap:balance;letter-spacing:-.028em}
 .reihe{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8vw,24px);transform-style:preserve-3d}
 .karte{transform-style:preserve-3d;will-change:transform,opacity;opacity:0;transform:translateY(40px) rotateX(10deg)}
 .karte.da{opacity:1;transform:none;transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .9s ease}
-.karte.da .tafel::before{animation:glanz 1.6s cubic-bezier(.3,.6,.2,1) .2s 1}
-@keyframes glanz{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
 .karte:nth-child(2).da{transition-delay:.12s}.karte:nth-child(3).da{transition-delay:.24s}
 .karte .tafel{height:100%}
-.karte .nr{font:500 11px/1 var(--mono);letter-spacing:.3em;color:var(--grau);margin:0 0 26px}
-.karte h3{font:700 clamp(22px,2.1vw,30px)/1.1 var(--didone);margin:0 0 12px}
+.karte .nr{font:500 13px/1 var(--clean);color:var(--grau);margin:0 0 22px}
+.karte h3{font:600 clamp(21px,1.9vw,27px)/1.15 var(--clean);letter-spacing:-.02em;margin:0 0 10px}
 .karte p{margin:0;font:400 15px/1.6 var(--clean);color:#e3e5ec}
 .breit{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(14px,1.8vw,24px);align-items:stretch}
-.tafel p.zitat{font:700 clamp(30px,3.6vw,50px)/1.1 var(--didone);margin:0;max-width:none;color:var(--chrom);text-wrap:balance}
+.tafel p.zitat{font:600 clamp(26px,3vw,40px)/1.12 var(--clean);letter-spacing:-.024em;margin:0;max-width:none;color:#f5f5f7;text-wrap:balance}
 .breit .karte .tafel{display:flex;flex-direction:column;justify-content:center}
 .liste{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .liste li{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;font:400 15px/1.55 var(--clean);color:#e3e5ec;
   padding:14px 0;border-top:1px solid var(--linie)}
 .liste li:last-child{border-bottom:1px solid var(--linie)}
-.liste li b{font:500 15px/1.4 var(--clean);color:var(--chrom);display:block}
+.liste li b{font:600 15px/1.4 var(--clean);color:#f5f5f7;display:block;margin-bottom:2px}
 .liste svg{width:22px;height:22px;opacity:.85;margin-top:2px}
 .kontaktfeld{text-align:center}
 .kontaktfeld .tafel{padding:clamp(40px,6vw,72px) clamp(24px,5vw,64px)}
@@ -192,9 +166,9 @@ footer nav a:hover{color:var(--chrom)}
 /* ── Handy ────────────────────────────────────────────────────────────── */
 @media (max-width:860px){
   .reihe,.breit{grid-template-columns:1fr}
-  .tafel{border-radius:18px;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+  .tafel{border-radius:18px}
   .tafel p{max-width:none}
-  .kopf .kontakt{display:none}
+  .kopf .kontakt{padding:9px 13px;font-size:12px}
   .hinweis{bottom:4vh}
 }
 @media (prefers-reduced-motion:reduce){
@@ -223,58 +197,42 @@ footer nav a:hover{color:var(--chrom)}
 
 <header class="kopf">
   <a class="marke" href="/" aria-label="Zack Studio"><img src="zack-chrom.png" alt="Zack" width="110" height="38"></a>
-  <a class="kontakt" href="#kontakt">Gespräch anfragen</a>
+  <a class="kontakt termin" href="#kontakt">Erstgespräch buchen</a>
 </header>
 
 <!-- Glasflächen, die aus dem Raum kommen. Jede hat ein Fenster auf dem Scrollweg (data-von/data-bis in Anteilen). -->
 <div class="raum" id="raum">
   <div class="zack" id="zack" aria-hidden="true">ZACK</div>
 
-  <section class="glas" data-von=".25" data-bis=".34" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(540px,86vw)" data-seite="-1">
+  <section class="glas" data-von=".06" data-bis=".20" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(520px,86vw)" data-seite="-1">
     <div class="tafel">
-      <p class="k">Zack Studio</p>
-      <h1>Shortform-Videos in&nbsp;Serie.</h1>
-      <p>Schnitt für Social-Media-Agenturen. Unter Ihrem Namen, in Ihrem Stil, im Takt Ihrer Kunden.</p>
+      <h1>Shortform-Schnitt für Social-Media-Agenturen.</h1>
+      <p>Unter Ihrem Namen, in Ihrem Stil, im Takt Ihrer Kunden.</p>
     </div>
   </section>
 
-  <section class="glas" data-von=".33" data-bis=".43" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(380px,84vw)" data-seite="-1">
-    <div class="tafel">
-      <p class="k">01 · Material</p>
-      <h2>Sie senden den Rohschnitt.</h2>
-      <p>Podcasts, Interviews, Keynotes, Drehtage. Alles, was Ihre Kunden ohnehin produzieren.</p>
-    </div>
+  <section class="glas" data-von=".26" data-bis=".38" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(360px,84vw)" data-seite="-1">
+    <div class="tafel"><p class="k">1</p><h2>Sie senden das Material.</h2></div>
   </section>
-  <section class="glas" data-von=".405" data-bis=".505" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(380px,84vw)" data-seite="0">
-    <div class="tafel">
-      <p class="k">02 · Schnitt</p>
-      <h2>Wir schneiden in Serie.</h2>
-      <p>Hook, Untertitel, Rhythmus, Farbe. Jeder Clip nach Ihrer Vorgabe, keiner sieht nach uns aus.</p>
-    </div>
+  <section class="glas" data-von=".345" data-bis=".465" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(360px,84vw)" data-seite="0">
+    <div class="tafel"><p class="k">2</p><h2>Wir schneiden in Ihrem Stil.</h2></div>
   </section>
-  <section class="glas" data-von=".48" data-bis=".58" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(380px,84vw)" data-seite="1">
-    <div class="tafel">
-      <p class="k">03 · Ausspielung</p>
-      <h2>Fertig für jede Plattform.</h2>
-      <p>Hochformat, Querformat, Quadrat. Benannt, sortiert, pünktlich im Postfach.</p>
-    </div>
+  <section class="glas" data-von=".43" data-bis=".55" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(360px,84vw)" data-seite="1">
+    <div class="tafel"><p class="k">3</p><h2>Fertig für jede Plattform.</h2></div>
   </section>
 
-  <section class="glas" data-von=".60" data-bis=".745" data-x="50" data-y="50" data-w="min(620px,88vw)" data-seite="0">
+  <section class="glas" data-von=".56" data-bis=".73" data-x="50" data-y="50" data-w="min(600px,88vw)" data-seite="0">
     <div class="tafel" style="text-align:center">
-      <p class="k">Kapazität</p>
-      <h2>Zehn Clips im Monat oder hundert.</h2>
-      <p style="margin-left:auto;margin-right:auto">Gleicher Look, gleiche Ansprechperson, gleicher Liefertakt. Sie nehmen Aufträge an, ohne jemanden einzustellen.</p>
+      <h2>Ein fester Monatspreis.</h2>
+      <p style="margin-left:auto;margin-right:auto">Die Stückzahl spielt kaum eine Rolle. Günstiger als ein eigener Cutter, ohne jemanden einzustellen.</p>
     </div>
   </section>
 
-  <section class="glas" data-von=".78" data-bis=".935" data-x="50" data-y="50" data-w="min(640px,88vw)" data-seite="0">
+  <section class="glas" data-von=".78" data-bis=".935" data-x="50" data-y="50" data-w="min(620px,88vw)" data-seite="0">
     <div class="tafel" style="text-align:center">
-      <p class="k">Für Agenturen</p>
-      <h2>Günstiger als Ihr eigener Cutter.</h2>
-      <p style="margin-left:auto;margin-right:auto">Ein Gespräch, ein Probeclip aus Ihrem Material, dann die Serie.</p>
-      <a class="knopf magnet" href="#kontakt">Gespräch anfragen
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <h2>Erst prüfen, dann starten.</h2>
+      <p style="margin-left:auto;margin-right:auto">Im Erstgespräch klären wir, ob Ihre Formate zu unserem Takt passen. Wenn nicht, sagen wir es Ihnen.</p>
+      <a class="knopf magnet termin" href="#kontakt">Erstgespräch buchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </section>
 </div>
@@ -286,19 +244,19 @@ footer nav a:hover{color:var(--chrom)}
 <main class="seite" id="seite">
   <section class="abschnitt" id="ablauf">
     <p class="ueber">So läuft es</p>
-    <h2 class="titel">Drei Schritte, dann läuft die Serie.</h2>
+    <h2 class="titel">Drei Schritte.</h2>
     <div class="reihe">
       <article class="karte"><div class="tafel">
-        <p class="nr">01</p><h3>Gespräch</h3>
-        <p>Dreißig Minuten. Wir klären Formate, Stil, Umfang und Takt. Sie bekommen eine klare Aussage, keine Präsentation.</p>
+        <p class="nr">1</p><h3>Erstgespräch</h3>
+        <p>Dreißig Minuten. Wir sehen uns Ihre Formate an und sagen ehrlich, ob Sie mit uns Zeit und Geld sparen. Wenn nicht, war es ein kurzes Gespräch.</p>
       </div></article>
       <article class="karte"><div class="tafel">
-        <p class="nr">02</p><h3>Probeclip</h3>
-        <p>Aus Ihrem Material, in Ihrem Stil. Sie sehen, was Sie bekommen, bevor Sie sich entscheiden.</p>
+        <p class="nr">2</p><h3>Probeclip</h3>
+        <p>Aus Ihrem Material, in Ihrem Stil. Sie sehen das Ergebnis, bevor Sie sich entscheiden.</p>
       </div></article>
       <article class="karte"><div class="tafel">
-        <p class="nr">03</p><h3>Serie</h3>
-        <p>Feste Liefertermine, kurze Wege, eine Ansprechperson. Sie geben weiter, wir liefern. Ihr Kunde sieht Ihren Namen.</p>
+        <p class="nr">3</p><h3>Serie</h3>
+        <p>Ein fester Monatspreis, feste Liefertermine, eine Ansprechperson. Ihr Kunde sieht Ihren Namen.</p>
       </div></article>
     </div>
   </section>
@@ -307,13 +265,12 @@ footer nav a:hover{color:var(--chrom)}
     <div class="breit">
       <div class="karte"><div class="tafel">
         <p class="k">Für wen</p>
-        <p class="zitat">Für alle, die mehr Shortform versprochen haben, als ein Team schneiden kann.</p>
+        <p class="zitat">Für Agenturen, deren Kunden regelmäßig Shortform brauchen und deren Clips klaren Vorgaben folgen.</p>
       </div></div>
       <div class="karte"><div class="tafel">
         <ul class="liste">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span><b>Social-Media-Agenturen</b>Mehr Kunden annehmen, ohne die eigene Postproduktion zu vergrößern.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span><b>Content-Teams</b>Wöchentlicher Ausstoß in gleichbleibender Qualität, auch in vollen Wochen.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg><span><b>Podcast-Produktionen</b>Aus jeder Folge eine Serie von Clips, fertig für alle Kanäle.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Passt</b>Feste Formate, gleichbleibender Stil, planbare Mengen. Hier sparen Sie Zeit und Geld.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg><span><b>Passt nicht</b>Jeder Clip eine eigene Idee, jedes Mal ein neuer Look. Das schneiden Sie besser selbst, und wir sagen das im Gespräch.</span></li>
         </ul>
       </div></div>
     </div>
@@ -321,12 +278,11 @@ footer nav a:hover{color:var(--chrom)}
 
   <section class="abschnitt kontaktfeld" id="kontakt">
     <div class="karte"><div class="tafel">
-      <p class="k">Kontakt</p>
-      <h2>Lassen Sie uns kurz sprechen.</h2>
-      <p>Schreiben Sie uns, was Ihre Kunden brauchen. Wir melden uns mit einem Termin und einem Vorschlag für den Probeclip.</p>
-      <a class="knopf magnet" href="mailto:hallo@zackstudio.eu?subject=Gespr%C3%A4ch%20anfragen">hallo@zackstudio.eu
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <span class="nebenzeile"><a href="tel:+491743655327">+49 1743 655327</a> · Zack Studio, Deutschland</span>
+      <p class="k">Erstgespräch</p>
+      <h2>Dreißig Minuten, dann wissen beide Seiten Bescheid.</h2>
+      <p>Buchen Sie direkt einen Termin oder schreiben Sie uns, was Ihre Kunden brauchen.</p>
+      <a class="knopf magnet termin" href="mailto:hallo@zackstudio.eu?subject=Erstgespr%C3%A4ch">Erstgespräch buchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <span class="nebenzeile"><a href="mailto:hallo@zackstudio.eu">hallo@zackstudio.eu</a> · <a href="tel:+491743655327">+49 1743 655327</a></span>
     </div></div>
   </section>
 </main>
@@ -359,6 +315,7 @@ const elSpur = $('spur'), elBalken = $('balken'), elLaden = $('laden'), elHinwei
 const elRaum = $('raum'), elZack = $('zack'), elWeg = $('weg'), elStart = $('start'), elVorhang = $('vorhang');
 const elTitel = $('titel'), elDunkel = $('dunkel');
 const ctx = elLein.getContext('2d', { alpha: false, desynchronized: true });
+const klein = document.createElement('canvas'), kctx = klein.getContext('2d');   // winzige Kopie fuers weiche Randbild
 const tctx = elTitel.getContext('2d');
 
 const hoch = innerWidth / innerHeight < .9;
@@ -366,7 +323,12 @@ const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Vorspann: der Leitsatz als gerenderte Chromschrift, die heranfliegt und ueber den Betrachter hinwegzieht */
 const mitTitel = !reduziert && typeof createImageBitmap === 'function' && !(navigator.connection && navigator.connection.saveData);
 if (mitTitel) document.documentElement.classList.add('mit-titel');
-const P_TITEL = .20;           // Scrollweg, auf dem die Woerter einzeln vorbeifliegen (sechs Takte)
+const P_TITEL = .28;           // Scrollweg des Vorspanns (sechs Takte); danach beginnt der Weg der Buehne
+/* Terminbuchung: sobald der Calendly-Link steht, hier eintragen, alle Knoepfe „Erstgespraech buchen" zeigen dann dorthin */
+const TERMIN = '';
+if (TERMIN) for (const a of document.querySelectorAll('a.termin')) { a.href = TERMIN; a.target = '_blank'; a.rel = 'noopener'; }
+/* Scrollweg der Buehne: 0 waehrend des Vorspanns, dann 0…1 ueber den Rest */
+const buehnenWeg = (p) => mitTitel ? Math.max(0, (p - P_TITEL) / (1 - P_TITEL)) : p;
 elFilm.src = hoch ? 'strecke-hoch.mp4' : 'strecke.mp4';
 elFilm.addEventListener('error', () => {
   if (!elFilm.dataset.ersatz) { elFilm.dataset.ersatz = '1';
@@ -425,7 +387,7 @@ async function folgeStarten() {
 /* Grob-zu-fein, und immer das naechste Bild nahe der aktuellen Stelle zuerst */
 function naechstes() {
   if (!folge.n) return;
-  const cur = Math.round(klemm(ist / SCHNITT) * (folge.n - 1));
+  const cur = Math.round(klemm(buehnenWeg(ist) / SCHNITT) * (folge.n - 1));
   let best = -1, bestKosten = Infinity;
   for (const schritt of [8, 4, 2, 1]) {
     for (let i = 0; i < folge.n; i += schritt) {
@@ -466,11 +428,13 @@ function bildZeichnen(t01) {
   const s = Math.min(W / bm.width, H / bm.height);
   const w = bm.width * s, h = bm.height * s;
   if (w < W - 2 || h < H - 2) {
-    /* Raender nicht schwarz lassen: dieselbe Szene, formatfuellend, weich und dunkel dahinter */
+    /* Raender nicht schwarz lassen: dieselbe Szene winzig gezeichnet und aufgezogen, also weich,
+       ohne Filter (ctx.filter blur auf einem 2560er Bild kostete 100 ms je Bild und ruckelte) */
     const sc = Math.max(W / bm.width, H / bm.height);
-    ctx.save(); ctx.filter = 'blur(28px) brightness(.45)';
-    ctx.drawImage(bm, (W - bm.width * sc) / 2, (H - bm.height * sc) / 2, bm.width * sc, bm.height * sc);
-    ctx.restore();
+    klein.width = 40; klein.height = Math.max(1, Math.round(40 * bm.height / bm.width));
+    kctx.drawImage(bm, 0, 0, klein.width, klein.height);
+    ctx.drawImage(klein, (W - bm.width * sc) / 2, (H - bm.height * sc) / 2, bm.width * sc, bm.height * sc);
+    ctx.fillStyle = 'rgba(5,6,10,.55)'; ctx.fillRect(0, 0, W, H);
   }
   ctx.drawImage(bm, (W - w) / 2, (H - h) / 2, w, h);
 }
@@ -555,7 +519,6 @@ for (const t of tafeln) {
   const tafel = t.el.querySelector('.tafel');
   t.linse = document.createElement('canvas'); t.linse.className = 'linse';
   tafel.prepend(t.linse);
-  const rand = document.createElement('i'); rand.className = 'rand'; tafel.appendChild(rand);
   t.lctx = t.linse.getContext('2d');
 }
 /* Zeichnet den Ausschnitt der aktuellen Szene hinter dem Panel, um 9 % vergroessert:
@@ -631,17 +594,20 @@ const beobachter = new IntersectionObserver((eintraege) => {
 for (const k of document.querySelectorAll('.karte')) beobachter.observe(k);
 
 /* ── Hauptschleife ───────────────────────────────────────────────────── */
-let hinweisWeg = false, t0 = 0;
+let hinweisWeg = false, t0 = 0, vorher = 0;
 function schleife(now) {
   requestAnimationFrame(schleife);
-  ist += (ziel - ist) * .12;
+  const jetzt = now || performance.now();
+  const dt = Math.min(64, jetzt - (vorher || jetzt)); vorher = jetzt;
+  ist += (ziel - ist) * (1 - Math.exp(-dt / 110));       // zeitbasiert: gleiches Gefuehl bei 30 und 120 Bildern je Sekunde
   const p = ist;
-  let t01 = klemm(p / SCHNITT);
+  const q = buehnenWeg(p);
+  let t01 = klemm(q / SCHNITT);
   /* Vor dem ersten Scrollen schwebt die Kamera langsam an (Bild 0 bis 10),
      damit der Startschirm lebt. Sobald gescrollt wird, zaehlt nur der Weg. */
   if (!t0) t0 = now || performance.now();
   const anlauf = klemm(((now || performance.now()) - t0 - 600) / 9000) * (10 / 299);
-  if (p < .035) t01 = Math.max(t01, anlauf * (1 - p / .035));
+  if (q < .035) t01 = Math.max(t01, anlauf * (1 - q / .035));
   /* Startschirm: Satz und Vorhang loesen sich auf den ersten Prozenten auf */
   elVorhang.style.opacity = (1 - glatt(klemm(p / (mitTitel ? P_TITEL + .02 : .12)))).toFixed(3);
   /* Vorspann: Saal abdunkeln, Satz zeichnen; mit dem Vorbeizug geht das Licht auf der Buehne an */
@@ -659,7 +625,7 @@ function schleife(now) {
     if (!elFilm.seeking && Math.abs(elFilm.currentTime - t) > 1 / 50) { try { elFilm.currentTime = t; } catch (e) {} }
   }
 
-  const amEnde = p > SCHNITT;
+  const amEnde = q > SCHNITT;
   if (amEnde && !laeuft) {
     laeuft = true;
     elOutro.play().then(() => { try { elOutro.currentTime = 1.15; } catch (e) {} })
@@ -667,13 +633,13 @@ function schleife(now) {
   } else if (!amEnde && laeuft) {
     laeuft = false; elOutro.pause(); try { elOutro.currentTime = 1.15; } catch (e) {}
   }
-  const ruhig = p > 1.03;
+  const ruhig = q > 1.03;
   elOutro.style.opacity = amEnde && !ruhig ? 1 : 0;
   elBuehne.classList.toggle('ruhig', ruhig);
   if (ruhig && folge.bereit && zuletzt !== folge.n - 1) bildZeichnen(1);
   elSpur.style.width = (klemm(p) * 100).toFixed(2) + '%';
   if (!hinweisWeg && p > .015) { hinweisWeg = true; elHinweis.style.opacity = 0; }
-  glasStellen(p);
+  glasStellen(q);
 }
 
 let stand = 0, gestartet = false;
