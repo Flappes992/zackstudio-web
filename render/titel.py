@@ -6,10 +6,11 @@
 # hintereinander auf der Achse, groß und lesbar, und fliegen einzeln durch den Betrachter.
 #
 # Bild 1–40  Anflug (im Browser zeitgesteuert): die Kolonne kommt heran, Wort 1 steht lesbar.
-# Bild 41–128 Vorbeiflug (im Browser scrollgesteuert): alle 14 Bilder ein Takt, sechs Takte.
+# Bild 41–164 Vorbeiflug (im Browser scrollgesteuert): alle 20 Bilder ein Takt, sechs Takte.
+#            Im Takt verweilt das Wort erst lesbar und zieht dann zügig durch (x³), so bleibt beim Scrollen Zeit zum Lesen.
 #
 # Standbilder zum Abstimmen (lokal, klein):
-#   blender -b -P render/titel.py -- aus=render/aus/titel breite=480 samples=6 bilder=1,20,40,54,68,110
+#   blender -b -P render/titel.py -- aus=render/aus/titel breite=480 samples=6 bilder=1,20,40,50,58,70
 # Teil einer Sequenz (Cloud, groß):
 #   blender -b -P render/titel.py -- aus=aus breite=2560 samples=64 von=1 bis=13 [hoch=1]
 import bpy, bmesh, math, os, random, sys
@@ -28,10 +29,10 @@ random.seed(11)
 
 # Takte: jedes Wort ein eigener Körper, kurze Wörter teilen sich einen Takt
 TAKTE = [['Quantität'], ['und', 'Qualität'], ['schließen', 'sich'], ['bei', 'Shortform'], ['nicht', 'länger'], ['aus.']]
-T_ANFLUG, JE_TAKT = 40, 14
-BILDER, FPS = T_ANFLUG + JE_TAKT * len(TAKTE) + 4, 30          # 128
+T_ANFLUG, JE_TAKT = 40, 20
+BILDER, FPS = T_ANFLUG + JE_TAKT * len(TAKTE) + 4, 30          # 164
 D_START, D_HALT, ABSTAND = 40.0, 6.0, 5.0                      # Kolonnenstart, Haltepunkt, Taktabstand in der Tiefe
-D_FERN, D_NAH = 15.0, 6.0                                      # dazwischen richtet sich ein Wort auf und zieht zur Achse (erst kurz vor dem Lesen, sonst steht der nächste Takt im Wort)
+D_FERN, D_NAH = 18.0, 7.5                                      # dazwischen richtet sich ein Wort auf und zieht zur Achse: aufrecht und mittig, sobald es lesbar groß wird
 BRENNWEITE = float(ARGS.get('brennweite', 35 if not HOCH else 28))
 
 # ───────────────────────────── Grundlagen ─────────────────────────────
@@ -268,7 +269,10 @@ def kolonne(f):
         t = (f - 1) / (T_ANFLUG - 1)
         t = 1 - (1 - t) ** 1.7
         return D_START * (D_HALT / D_START) ** t          # logarithmisch: gleichmäßig empfundene Annäherung
-    return D_HALT - (f - T_ANFLUG) * ABSTAND / JE_TAKT     # gleichmäßig: alle 14 Bilder ein Takt
+    s = (f - T_ANFLUG) / JE_TAKT                            # Taktphase: ganze Zahl = Wort steht am Haltepunkt
+    k = math.floor(s)
+    x = s - k
+    return D_HALT - (k + x ** 3) * ABSTAND                   # verweilen, dann durchziehen
 
 
 def lage(w, f):
