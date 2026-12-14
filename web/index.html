@@ -54,17 +54,8 @@ img{max-width:100%}
 .vorspann{position:absolute;inset:0;z-index:7;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
 .vorspann.da{opacity:1}
 /* Mit Vorspann traegt die gerenderte Chromschrift den Satz; die HTML-Fassung bleibt fuer Leser ohne Bilder */
-.mit-titel .start h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
-.mit-titel .start .strich{display:none}
-.start{position:fixed;left:clamp(18px,4vw,56px);right:clamp(18px,4vw,56px);bottom:clamp(64px,11vh,120px);z-index:11;
-  pointer-events:none;will-change:opacity,transform}
-.start .k{display:flex;align-items:center;gap:14px;font:500 11px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:#c3c7d2;margin:0 0 20px}
-.start .k::before{content:'';width:34px;height:1px;background:linear-gradient(90deg,#fff,rgba(255,255,255,.1))}
-.start h1{font:700 clamp(28px,3.4vw,54px)/1.04 var(--didone);margin:0;max-width:12ch;letter-spacing:-.012em;text-wrap:balance;
-  background:linear-gradient(180deg,#ffffff 0%,#eef0f4 50%,#b9bec9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 18px rgba(0,0,0,.5))}
-.start .strich{display:block;width:72px;height:1px;margin:26px 0 0;
-  background:linear-gradient(90deg,#f4f5f8,rgba(244,245,248,0))}
+/* Der Leitsatz steht als gerenderte Chromschrift im Vorspann; hier nur fuer Suchmaschinen und Vorlesen */
+.start{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 .hinweis{display:flex;flex-direction:column;align-items:center;gap:10px}
 .hinweis i{display:block;width:1px;height:38px;background:linear-gradient(180deg,rgba(233,235,241,0),#e9ebf1);
   animation:fallen 1.8s ease-in-out infinite}
@@ -205,8 +196,6 @@ footer nav a:hover{color:var(--chrom)}
   .tafel p{max-width:none}
   .kopf .kontakt{display:none}
   .hinweis{bottom:4vh}
-  .start{bottom:14vh}
-  .start h1{font-size:clamp(26px,7.4vw,34px)}
 }
 @media (prefers-reduced-motion:reduce){
   .karte,.karte.da{transition:none;transform:none;opacity:1}
@@ -229,9 +218,7 @@ footer nav a:hover{color:var(--chrom)}
 </div>
 
 <div class="start" id="start">
-  <p class="k">Zack Studio · Schnitt für Agenturen</p>
   <h1>Quantität und Qualität schließen sich bei Shortform nicht länger aus.</h1>
-  <span class="strich"></span>
 </div>
 
 <header class="kopf">
@@ -656,9 +643,6 @@ function schleife(now) {
   const anlauf = klemm(((now || performance.now()) - t0 - 600) / 9000) * (10 / 299);
   if (p < .035) t01 = Math.max(t01, anlauf * (1 - p / .035));
   /* Startschirm: Satz und Vorhang loesen sich auf den ersten Prozenten auf */
-  const auf = klemm(p / (mitTitel ? P_TITEL : .07));
-  elStart.style.opacity = (1 - glatt(auf)).toFixed(3);
-  elStart.style.transform = `translateY(${(auf * 28).toFixed(1)}px)`;
   elVorhang.style.opacity = (1 - glatt(klemm(p / (mitTitel ? P_TITEL + .02 : .12)))).toFixed(3);
   /* Vorspann: Saal abdunkeln, Satz zeichnen; mit dem Vorbeizug geht das Licht auf der Buehne an */
   if (mitTitel) {
