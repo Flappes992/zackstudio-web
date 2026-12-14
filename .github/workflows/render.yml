@@ -15,6 +15,7 @@ on:
       teile:    { description: "Parallele Teile (max. 20)", default: "20" }
       bilder:   { description: "Bildanzahl der Sequenz", default: "300" }
       extra:    { description: "Weitere Skript-Argumente, z. B. belichtung=0.3 dunst=0.006", default: "" }
+      skript:   { description: "Render-Skript in render/ (klappe.py oder titel.py)", default: "klappe.py" }
       nur_von:  { description: "Nur diesen Bildbereich rendern: erstes Bild (leer = alle)", default: "" }
       nur_bis:  { description: "Nur diesen Bildbereich rendern: letztes Bild", default: "" }
 
@@ -28,6 +29,7 @@ env:
   E_TEILE: ${{ github.event.inputs.teile }}
   E_BILDER: ${{ github.event.inputs.bilder }}
   E_EXTRA: ${{ github.event.inputs.extra }}
+  E_SKRIPT: ${{ github.event.inputs.skript || 'klappe.py' }}
   E_NUR_VON: ${{ github.event.inputs.nur_von }}
   E_NUR_BIS: ${{ github.event.inputs.nur_bis }}
 
@@ -145,9 +147,10 @@ jobs:
         run: |
           # Zahlen pruefen, Extra-Argumente nur als schluessel=wert-Woerter durchlassen
           for v in "$E_BREITE" "$E_SAMPLES" "$E_HOCH" "$VON" "$BIS"; do [[ "$v" =~ ^[0-9]+$ ]] || { echo "ungueltige Eingabe: $v"; exit 1; }; done
+          [[ "$E_SKRIPT" =~ ^[a-z]+\.py$ && -f "render/$E_SKRIPT" ]] || { echo "unbekanntes Skript: $E_SKRIPT"; exit 1; }
           extra=()
           for w in $E_EXTRA; do [[ "$w" =~ ^[a-z]+=[A-Za-z0-9_.+-]+$ ]] && extra+=("$w"); done
-          ~/blender/blender -b --threads 0 -P render/klappe.py -- \
+          ~/blender/blender -b --threads 0 -P "render/$E_SKRIPT" -- \
             aus=aus "breite=$E_BREITE" "samples=$E_SAMPLES" "hoch=$E_HOCH" "von=$VON" "bis=$BIS" "${extra[@]}" \
             2>&1 | grep -E "Fra:|fertig|Error|Traceback" | tail -40
           ls aus | wc -l
@@ -176,7 +179,7 @@ jobs:
             -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
             -x264-params "keyint=5:min-keyint=5:scenecut=0" -movflags +faststart -an strecke.mp4
           ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'bilder/b*.png' \
-            -vf "select='not(mod(n\,25))',scale=480:-1,tile=4x3" -frames:v 1 kontaktbogen.png
+            -vf "select='not(mod(n\,25))',scale=480:-1,format=rgba,tile=4x3:color=0x202020" -frames:v 1 kontaktbogen.png
           ls -la strecke.mp4 kontaktbogen.png
       - uses: actions/upload-artifact@v4
         with:
