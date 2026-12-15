@@ -52,6 +52,16 @@ img{max-width:100%}
 .dunkel{position:absolute;inset:0;z-index:6;pointer-events:none;background:#07080c;opacity:0}
 .vorspann{position:absolute;inset:0;z-index:7;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
 .vorspann.da{opacity:1;will-change:opacity,transform}
+/* Vorspann-Panel: Glas in Apple-Optik ueber der Buehne; Lage und Groesse kommen aus Bildanteilen, deckungsgleich mit dem Render */
+.fusion{position:absolute;inset:0;z-index:8;pointer-events:none}
+.fusion-glas{position:absolute;transform:translate(-50%,-50%);border-radius:22px;display:grid;place-items:center;
+  background:rgba(20,21,26,.44);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),0 30px 80px -30px rgba(0,0,0,.7);
+  opacity:0;transition:opacity .7s ease;will-change:opacity,box-shadow}
+.fusion-glas.da{opacity:1}
+.fusion-glas span{font:600 var(--fusion-schrift,32px)/1 var(--clean);letter-spacing:-.022em;color:#f5f5f7;white-space:nowrap}
+.fusion-z{position:absolute;transform:translate(-50%,-50%);border-radius:50%;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,255,255,.6) 0%,rgba(255,255,255,.2) 32%,rgba(255,255,255,0) 68%)}
 /* Mit Vorspann traegt die gerenderte Chromschrift den Satz; die HTML-Fassung bleibt fuer Leser ohne Bilder */
 /* Der Leitsatz steht als gerenderte Chromschrift im Vorspann; hier nur fuer Suchmaschinen und Vorlesen */
 .start{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
@@ -186,11 +196,15 @@ footer nav a:hover{color:var(--chrom)}
   <div class="vorhang" id="vorhang"></div>
   <div class="dunkel" id="dunkel"></div>
   <canvas class="vorspann" id="titel" aria-hidden="true"></canvas>
+  <div class="fusion" id="fusion" aria-hidden="true">
+    <i class="fusion-z" id="fusionZ"></i>
+    <div class="fusion-glas" id="fusionGlas"><span>Shortform Content</span></div>
+  </div>
   <div class="schleier"></div>
 </div>
 
 <div class="start" id="start">
-  <h1>Quantität und Qualität treffen bei Shortform erstmals zusammen.</h1>
+  <h1>Shortform Content: Quantität und Qualität treffen bei Zack zusammen.</h1>
 </div>
 
 <header class="kopf">
@@ -321,13 +335,15 @@ const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Vorspann: der Leitsatz als gerenderte Chromschrift, die heranfliegt und ueber den Betrachter hinwegzieht */
 const mitTitel = !reduziert && typeof createImageBitmap === 'function' && !(navigator.connection && navigator.connection.saveData);
 if (mitTitel) document.documentElement.classList.add('mit-titel');
-const P_TITEL = .28;           // Scrollweg des Vorspanns: QUANTITAET und QUALITAET ruecken zusammen und verschmelzen
-const Q_PRO = .905;            // Buehnenweg je Scrollweg waehrend des Vorspanns: der Klappenarm hebt sich, der Schlag faellt aufs Zusammentreffen
+const P_TITEL = .28;           // Scrollweg des Vorspanns: die Woerter fliessen ins Panel, der Strom fliesst ins Z
+/* Lage von Panel und Z als Bildanteile (0…1 von links/oben), dieselben Zahlen wie in render/titel.py */
+const FUSION = hoch ? { x: .5, y: .27, b: .84, h: .11, zx: .50, zy: .44 } : { x: .5, y: .26, b: .46, h: .15, zx: .49, zy: .52 };
+const elFusionGlas = $('fusionGlas'), elFusionZ = $('fusionZ');
 /* Terminbuchung: sobald der Calendly-Link steht, hier eintragen, alle Knoepfe „Erstgespraech buchen" zeigen dann dorthin */
 const TERMIN = '';
 if (TERMIN) for (const a of document.querySelectorAll('a.termin')) { a.href = TERMIN; a.target = '_blank'; a.rel = 'noopener'; }
 /* Scrollweg der Buehne: 0 waehrend des Vorspanns, dann 0…1 ueber den Rest */
-const buehnenWeg = (p) => !mitTitel ? p : (p <= P_TITEL ? p * Q_PRO : P_TITEL * Q_PRO + (p - P_TITEL) / (1 - P_TITEL) * (1 - P_TITEL * Q_PRO));
+const buehnenWeg = (p) => !mitTitel ? p : Math.max(0, (p - P_TITEL) / (1 - P_TITEL));   // Buehne steht, bis der Vorspann durch ist
 elFilm.src = hoch ? 'strecke-hoch.mp4' : 'strecke.mp4';
 elFilm.addEventListener('error', () => {
   if (!elFilm.dataset.ersatz) { elFilm.dataset.ersatz = '1';
@@ -484,6 +500,23 @@ function bildZeichnen(t01) {
 }
 
 /* ── Vorspann ────────────────────────────────────────────────────────── */
+/* Panel und Z-Glut ins Buehnenrechteck legen (Einpassung wie die Bilder) */
+let fusionMass = '';
+function fusionLegen() {
+  const bw = folge.rw ? folge.rw / dpr : Math.min(innerWidth, innerHeight * (hoch ? 9 / 16 : 16 / 9));
+  const bh = folge.rh ? folge.rh / dpr : (hoch ? bw * 16 / 9 : bw * 9 / 16);
+  const ox = folge.rw ? folge.ox / dpr : (innerWidth - bw) / 2, oy = folge.rh ? folge.oy / dpr : (innerHeight - bh) / 2;
+  const m = `${bw}|${bh}|${ox}|${oy}`;
+  if (m === fusionMass) return;
+  fusionMass = m;
+  const g = elFusionGlas.style;
+  g.left = (ox + FUSION.x * bw) + 'px'; g.top = (oy + FUSION.y * bh) + 'px';
+  g.width = (FUSION.b * bw) + 'px'; g.height = (FUSION.h * bh) + 'px';
+  g.setProperty('--fusion-schrift', Math.round(FUSION.h * bh * .42) + 'px');
+  const z = elFusionZ.style;
+  z.left = (ox + FUSION.zx * bw) + 'px'; z.top = (oy + FUSION.zy * bh) + 'px';
+  z.width = z.height = Math.round(bh * .42) + 'px';
+}
 let titelBereitOk = () => {};
 const titelBereit = new Promise((ok) => { titelBereitOk = ok; });
 async function titelStarten() {
@@ -609,17 +642,25 @@ function schleife(now) {
      damit der Startschirm lebt. Sobald gescrollt wird, zaehlt nur der Weg. */
   if (!t0) t0 = now || performance.now();
   const anlauf = klemm(((now || performance.now()) - t0 - 600) / 9000) * (10 / 299);
-  if (q < .035) t01 = Math.max(t01, anlauf * (1 - q / .035));
+  if (!mitTitel && q < .035) t01 = Math.max(t01, anlauf * (1 - q / .035));
   /* Startschirm: Satz und Vorhang loesen sich auf den ersten Prozenten auf */
-  elVorhang.style.opacity = (1 - glatt(klemm(p / (mitTitel ? .26 : .12)))).toFixed(3);
+  elVorhang.style.opacity = (1 - glatt(klemm(p / (mitTitel ? P_TITEL + .04 : .12)))).toFixed(3);
   /* Vorspann: Saal abdunkeln, Satz zeichnen; mit dem Vorbeizug geht das Licht auf der Buehne an */
   if (mitTitel) {
     const i = titelStand(now || performance.now(), p);
-    const weg = klemm((p - P_TITEL) / .06);                  // nach dem Vorspann hebt sich der fertige Satz leise weg
+    const weg = klemm((p - P_TITEL) / .06);                  // nach dem Vorspann heben sich Panel, Glut und Ebene leise weg
+    fusionLegen();
     if (weg >= 1) { if (elTitel.classList.contains('da')) { elTitel.classList.remove('da'); titel.zuletzt = -1; } elTitel.style.opacity = '0'; }
     else { if (i >= 0) titelZeichnen(i); elTitel.style.opacity = (1 - glatt(weg)).toFixed(3); elTitel.style.transform = `translateY(${(-weg * 6).toFixed(2)}vh)`; }
-    /* Saal dunkel, solange die beiden Woerter aufeinander zugehen; Licht an zum Zusammentreffen und Klappenschlag */
-    const soll = titel.bereit ? .58 - .28 * glatt(klemm((p - .19) / .055)) - .30 * glatt(klemm((p - .28) / .06)) : 0;   // zum Schlag heller, ganz hell erst, wenn der Satz weg ist (Chrom auf Chrom bleibt sonst unlesbar)
+    /* Panel erscheint, wenn die Woerter fast an ihrem Platz sind; leuchtet, wenn sie hineinfliessen; das Z glueht, wenn der Strom ankommt */
+    const panelDa = titel.bereit && i >= titel.halt * .55 && weg < 1;
+    elFusionGlas.classList.toggle('da', panelDa);
+    const glut = glatt(klemm((p - .07) / .08)) * (1 - .55 * glatt(klemm((p - .16) / .1))) * (1 - glatt(weg));
+    elFusionGlas.style.boxShadow = `inset 0 0 0 1px rgba(255,255,255,${(.16 + .5 * glut).toFixed(3)}),inset 0 1px 0 rgba(255,255,255,.3),0 30px 80px -30px rgba(0,0,0,.7),0 0 ${Math.round(70 * glut)}px rgba(255,255,255,${(.45 * glut).toFixed(3)})`;
+    elFusionGlas.style.transform = `translate(-50%,-50%) translateY(${(-weg * 6).toFixed(2)}vh)`;
+    elFusionZ.style.opacity = (glatt(klemm((p - .17) / .09)) * (1 - glatt(weg))).toFixed(3);
+    /* Saal halbdunkel, bis der Vorspann durch ist */
+    const soll = titel.bereit ? .5 * (1 - glatt(weg)) : 0;   // zum Schlag heller, ganz hell erst, wenn der Satz weg ist (Chrom auf Chrom bleibt sonst unlesbar)
     titel.dunkel += (soll - titel.dunkel) * .25;
     elDunkel.style.opacity = titel.dunkel.toFixed(3);
   }
