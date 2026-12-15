@@ -249,54 +249,49 @@ t_h = max(v.y for v in tb) - min(v.y for v in tb)
 t_mitte_y = (max(v.y for v in tb) + min(v.y for v in tb)) / 2 - mitte.y
 
 
-def platte_mit_gravur():
-    """Chromplatte in Tafelgroesse; das Marken-Z (z-klein) ist 6 mm tief
-    eingraviert, der Grund der Gravur schwarz lackiert - so wie es Sicci
-    auf dem Standbild angezeichnet hat. Boolean mit Materialuebernahme,
-    danach die Fase, damit auch die Gravurkanten Licht fangen."""
-    me = bpy.data.meshes.new('Tafel')
+def kasten(name, bx, by, bz, mat, fase=0.004):
+    me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.scale(bm, vec=(t_w, t_h, 0.016), verts=bm.verts)
+    bmesh.ops.scale(bm, vec=(bx, by, bz), verts=bm.verts)
     bm.to_mesh(me)
     bm.free()
-    o = bpy.data.objects.new('Tafel', me)
+    o = bpy.data.objects.new(name, me)
     S.collection.objects.link(o)
-    o.data.materials.append(CHROM)
-    o.parent = rig
-    o.location = (0, t_mitte_y, 0.0)
-    # Schneidkoerper: das Z, in Mesh gewandelt, mit schwarzem Lack
-    z_cut, c_cut = svg_koerper('z-klein.svg', 'Gravur', 0.012, SCHWARZLACK, 0.0)
-    c_cut.extrude, c_cut.bevel_depth = 0.006, 0.0
-    for ob in bpy.data.objects:
-        ob.select_set(False)
-    z_cut.select_set(True)
-    bpy.context.view_layer.objects.active = z_cut
-    bpy.ops.object.convert(target='MESH')
-    z_cut = bpy.context.view_layer.objects.active
-    zb_ = [Vector(v) for v in z_cut.bound_box]
-    zm_ = Vector(((max(v.x for v in zb_) + min(v.x for v in zb_)) / 2,
-                  (max(v.y for v in zb_) + min(v.y for v in zb_)) / 2, 0))
-    zh_ = max(v.y for v in zb_) - min(v.y for v in zb_)
-    sk_ = (t_h * 0.56) / zh_
-    z_cut.parent = o
-    z_cut.scale = (sk_, sk_, 1.0)
-    z_cut.location = Vector((-zm_.x * sk_, -zm_.y * sk_, 0.008 - 0.006 + 0.0062))
-    z_cut.hide_render = True
-    z_cut.display_type = 'WIRE'
-    b = o.modifiers.new('Gravur', 'BOOLEAN')
-    b.operation, b.object, b.solver = 'DIFFERENCE', z_cut, 'EXACT'
-    try:
-        b.material_mode = 'TRANSFER'
-    except Exception:
-        pass
-    f = o.modifiers.new('Fase', 'BEVEL')
-    f.width, f.segments, f.limit_method = 0.0025, 3, 'ANGLE'
+    o.data.materials.append(mat)
+    mod = o.modifiers.new('Fase', 'BEVEL')
+    mod.width, mod.segments = fase, 3
+    for p in me.polygons:
+        p.use_smooth = False
     return o
 
 
+def platte_mit_z():
+    """Tafel wie eine echte Filmklappe: schwarz lackierte Platte in einem schmalen Chromrahmen,
+    darauf das Marken-Z als erhabene Chromeinlage mit Fase. Vorher: Gravur in einer Chromplatte,
+    die las sich auf der spiegelnden Fläche nur als dünner dunkler Strich."""
+    rahmen = kasten('Tafelrahmen', t_w, t_h, 0.016, CHROM, 0.0025)
+    rahmen.parent = rig
+    rahmen.location = (0, t_mitte_y, 0.0)
+    lack = kasten('Tafel', t_w - 0.028, t_h - 0.028, 0.004, SCHWARZLACK, 0.0008)
+    lack.parent = rahmen
+    lack.location = (0, 0, 0.008 + 0.001)
+    z_o, c_z_ = svg_koerper('z-klein.svg', 'TafelZ', 0.012, CHROM, 0.0012)
+    c_z_.extrude, c_z_.bevel_depth = 0.0035, 0.0012
+    bpy.context.view_layer.update()
+    zb_ = [Vector(v) for v in z_o.bound_box]
+    zm_ = Vector(((max(v.x for v in zb_) + min(v.x for v in zb_)) / 2,
+                  (max(v.y for v in zb_) + min(v.y for v in zb_)) / 2, 0))
+    zh_ = max(v.y for v in zb_) - min(v.y for v in zb_)
+    sk_ = (t_h * 0.64) / zh_
+    z_o.parent = rahmen
+    z_o.scale = (sk_, sk_, 1.0)
+    z_o.location = Vector((-zm_.x * sk_, -zm_.y * sk_, 0.008 + 0.003 + 0.0035))
+    return rahmen
+
+
 tafel_alt = tafel
-tafel = platte_mit_gravur()
+tafel = platte_mit_z()
 
 balken, c_balken = svg_koerper('z2-klappe.svg', 'Balken', 0.022, CHROM, 0.0018)
 fertig(balken, c_balken, 0.022, 0.0018, z=0.004)
@@ -317,22 +312,6 @@ arm.parent = scharnier
 arm.location = Vector((-b_min.x, -b_min.y, 0))
 
 # Rückplatte aus Schwarzlack, etwas größer als die Tafel: gibt der Explosion eine Schicht mehr
-def kasten(name, bx, by, bz, mat, fase=0.004):
-    me = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.scale(bm, vec=(bx, by, bz), verts=bm.verts)
-    bm.to_mesh(me)
-    bm.free()
-    o = bpy.data.objects.new(name, me)
-    S.collection.objects.link(o)
-    o.data.materials.append(mat)
-    mod = o.modifiers.new('Fase', 'BEVEL')
-    mod.width, mod.segments = fase, 3
-    for p in me.polygons:
-        p.use_smooth = False
-    return o
-
 
 rueck = kasten('Rueckplatte', t_w + 0.05, t_h + 0.05, 0.03, SCHWARZLACK)
 rueck.parent = rig
@@ -645,7 +624,7 @@ c.track_axis, c.up_axis = 'TRACK_NEGATIVE_Z', 'UP_Y'
 W = float(ARGS.get('abstand', 0.72 if not HOCH else 1.18))       # Kameraabstand; Hochformat weiter weg
 zm = welt_mitte
 fahrt = (
-    (1,            (-2.8, -2.9, zm.z + 0.60), zm + Vector((0, 0, 0.05))),
+    (1,            (float(ARGS.get('startx', -1.1)), -3.2, zm.z + 0.45), zm + Vector((0, 0, 0.05))),   # Start: Klappe frontal und zentral im Bild
     (T_SCHLAG - 10, (0.75, -3.3, zm.z + 0.28), zm),
     (T_SCHLAG + 2,  (-0.45, -2.35, zm.z + 0.22), zm),
     (T_EXPLO,       (2.6, -4.6, zm.z + 0.9), zm + Vector((0.1, -0.5, 0.05))),
