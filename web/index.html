@@ -621,7 +621,7 @@ function schleife(now) {
     if (weg >= 1) { if (elTitel.classList.contains('da')) { elTitel.classList.remove('da'); titel.zuletzt = -1; } elTitel.style.opacity = '0'; }
     else { if (i >= 0) titelZeichnen(i); elTitel.style.opacity = (1 - glatt(weg)).toFixed(3); elTitel.style.transform = `translateY(${(-weg * 6).toFixed(2)}vh)`; }
     /* Saal dunkel, solange die beiden Woerter aufeinander zugehen; Licht an zum Zusammentreffen und Klappenschlag */
-    const soll = titel.bereit ? .58 * (1 - glatt(klemm((p - .19) / .055))) : 0;
+    const soll = titel.bereit ? .58 - .28 * glatt(klemm((p - .19) / .055)) - .30 * glatt(klemm((p - .28) / .06)) : 0;   // zum Schlag heller, ganz hell erst, wenn der Satz weg ist (Chrom auf Chrom bleibt sonst unlesbar)
     titel.dunkel += (soll - titel.dunkel) * .25;
     elDunkel.style.opacity = titel.dunkel.toFixed(3);
   }

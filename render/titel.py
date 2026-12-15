@@ -31,7 +31,7 @@ random.seed(11)
 T_ANFLUG, T_TREFF, T_FUSION, BILDER, FPS = 40, 150, 168, 188, 30
 D = 6.0                                                        # Abstand Kamera–Schriftebene
 BRENNWEITE = float(ARGS.get('brennweite', 35 if not HOCH else 28))
-ZELLE = float(ARGS.get('zelle', 0.034))                        # Höhe eines Clip-Bildchens in der Formation (Metern): dicht genug, dass das Wort steht
+ZELLE = float(ARGS.get('zelle', 0.03))                        # Höhe eines Clip-Bildchens in der Formation (Metern): dicht genug, dass das Wort steht
 
 # ───────────────────────────── Grundlagen ─────────────────────────────
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -335,7 +335,7 @@ def glyph_punkte(text, em, zelle):
     cu.body, cu.font, cu.size = text, font, em
     cu.align_x = cu.align_y = 'CENTER'
     cu.fill_mode = 'FRONT'
-    cu.offset = zelle * 0.42                        # Striche fetter: auch die Haarlinien der Didone tragen dann Clips
+    cu.offset = zelle * 0.55                        # Striche fetter: auch die Haarlinien der Didone tragen dann Clips
     o = bpy.data.objects.new('Maske', cu)
     S.collection.objects.link(o)
     bpy.context.view_layer.update()
