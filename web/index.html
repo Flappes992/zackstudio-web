@@ -52,7 +52,7 @@ img{max-width:100%}
   background:linear-gradient(180deg,rgba(5,6,10,.42) 0%,rgba(5,6,10,0) 32%,rgba(5,6,10,0) 48%,rgba(5,6,10,.82) 100%)}
 .dunkel{position:absolute;inset:0;z-index:6;pointer-events:none;background:#07080c;opacity:0}
 .vorspann{position:absolute;inset:0;z-index:7;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
-.vorspann.da{opacity:1}
+.vorspann.da{opacity:1;will-change:opacity,transform}
 /* Mit Vorspann traegt die gerenderte Chromschrift den Satz; die HTML-Fassung bleibt fuer Leser ohne Bilder */
 /* Der Leitsatz steht als gerenderte Chromschrift im Vorspann; hier nur fuer Suchmaschinen und Vorlesen */
 .start{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
@@ -204,24 +204,24 @@ footer nav a:hover{color:var(--chrom)}
 <div class="raum" id="raum">
   <div class="zack" id="zack" aria-hidden="true">ZACK</div>
 
-  <section class="glas" data-von=".06" data-bis=".20" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(520px,86vw)" data-seite="-1">
+  <section class="glas" data-von=".27" data-bis=".37" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(520px,86vw)" data-seite="-1">
     <div class="tafel">
       <h1>Shortform-Schnitt für Social-Media-Agenturen.</h1>
       <p>Unter Ihrem Namen, in Ihrem Stil, im Takt Ihrer Kunden.</p>
     </div>
   </section>
 
-  <section class="glas" data-von=".26" data-bis=".38" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(360px,84vw)" data-seite="-1">
+  <section class="glas" data-von=".36" data-bis=".45" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(360px,84vw)" data-seite="-1">
     <div class="tafel"><p class="k">1</p><h2>Sie senden das Material.</h2></div>
   </section>
-  <section class="glas" data-von=".345" data-bis=".465" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(360px,84vw)" data-seite="0">
+  <section class="glas" data-von=".43" data-bis=".52" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(360px,84vw)" data-seite="0">
     <div class="tafel"><p class="k">2</p><h2>Wir schneiden in Ihrem Stil.</h2></div>
   </section>
-  <section class="glas" data-von=".43" data-bis=".55" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(360px,84vw)" data-seite="1">
+  <section class="glas" data-von=".50" data-bis=".59" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(360px,84vw)" data-seite="1">
     <div class="tafel"><p class="k">3</p><h2>Fertig für jede Plattform.</h2></div>
   </section>
 
-  <section class="glas" data-von=".56" data-bis=".73" data-x="50" data-y="50" data-w="min(600px,88vw)" data-seite="0">
+  <section class="glas" data-von=".61" data-bis=".75" data-x="50" data-y="50" data-w="min(600px,88vw)" data-seite="0">
     <div class="tafel" style="text-align:center">
       <h2>Ein fester Monatspreis.</h2>
       <p style="margin-left:auto;margin-right:auto">Die Stückzahl spielt kaum eine Rolle. Günstiger als ein eigener Cutter, ohne jemanden einzustellen.</p>
@@ -323,12 +323,13 @@ const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Vorspann: der Leitsatz als gerenderte Chromschrift, die heranfliegt und ueber den Betrachter hinwegzieht */
 const mitTitel = !reduziert && typeof createImageBitmap === 'function' && !(navigator.connection && navigator.connection.saveData);
 if (mitTitel) document.documentElement.classList.add('mit-titel');
-const P_TITEL = .28;           // Scrollweg des Vorspanns (sechs Takte); danach beginnt der Weg der Buehne
+const P_TITEL = .28;           // Scrollweg des Vorspanns: QUANTITAET und QUALITAET ruecken zusammen und verschmelzen
+const Q_PRO = .905;            // Buehnenweg je Scrollweg waehrend des Vorspanns: der Klappenarm hebt sich, der Schlag faellt aufs Zusammentreffen
 /* Terminbuchung: sobald der Calendly-Link steht, hier eintragen, alle Knoepfe „Erstgespraech buchen" zeigen dann dorthin */
 const TERMIN = '';
 if (TERMIN) for (const a of document.querySelectorAll('a.termin')) { a.href = TERMIN; a.target = '_blank'; a.rel = 'noopener'; }
 /* Scrollweg der Buehne: 0 waehrend des Vorspanns, dann 0…1 ueber den Rest */
-const buehnenWeg = (p) => mitTitel ? Math.max(0, (p - P_TITEL) / (1 - P_TITEL)) : p;
+const buehnenWeg = (p) => !mitTitel ? p : (p <= P_TITEL ? p * Q_PRO : P_TITEL * Q_PRO + (p - P_TITEL) / (1 - P_TITEL) * (1 - P_TITEL * Q_PRO));
 elFilm.src = hoch ? 'strecke-hoch.mp4' : 'strecke.mp4';
 elFilm.addEventListener('error', () => {
   if (!elFilm.dataset.ersatz) { elFilm.dataset.ersatz = '1';
@@ -612,13 +613,15 @@ function schleife(now) {
   const anlauf = klemm(((now || performance.now()) - t0 - 600) / 9000) * (10 / 299);
   if (q < .035) t01 = Math.max(t01, anlauf * (1 - q / .035));
   /* Startschirm: Satz und Vorhang loesen sich auf den ersten Prozenten auf */
-  elVorhang.style.opacity = (1 - glatt(klemm(p / (mitTitel ? P_TITEL + .02 : .12)))).toFixed(3);
+  elVorhang.style.opacity = (1 - glatt(klemm(p / (mitTitel ? .26 : .12)))).toFixed(3);
   /* Vorspann: Saal abdunkeln, Satz zeichnen; mit dem Vorbeizug geht das Licht auf der Buehne an */
   if (mitTitel) {
     const i = titelStand(now || performance.now(), p);
-    if (p > P_TITEL + .03) { if (elTitel.classList.contains('da')) { elTitel.classList.remove('da'); titel.zuletzt = -1; } }   // nach dem Vorspann ist die Ebene weg, nichts bleibt stehen
-    else if (i >= 0) titelZeichnen(i);
-    const soll = titel.bereit ? .58 * (1 - glatt(klemm((p - (P_TITEL - .035)) / .045))) : 0;
+    const weg = klemm((p - P_TITEL) / .06);                  // nach dem Vorspann hebt sich der fertige Satz leise weg
+    if (weg >= 1) { if (elTitel.classList.contains('da')) { elTitel.classList.remove('da'); titel.zuletzt = -1; } elTitel.style.opacity = '0'; }
+    else { if (i >= 0) titelZeichnen(i); elTitel.style.opacity = (1 - glatt(weg)).toFixed(3); elTitel.style.transform = `translateY(${(-weg * 6).toFixed(2)}vh)`; }
+    /* Saal dunkel, solange die beiden Woerter aufeinander zugehen; Licht an zum Zusammentreffen und Klappenschlag */
+    const soll = titel.bereit ? .58 * (1 - glatt(klemm((p - .19) / .055))) : 0;
     titel.dunkel += (soll - titel.dunkel) * .25;
     elDunkel.style.opacity = titel.dunkel.toFixed(3);
   }
