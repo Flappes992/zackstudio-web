@@ -82,3 +82,24 @@ Abschnitt braucht Erklärung.
 
 Keine Preise. Kein Wort über KI. Kein Wort über repetitive Schnittstile.
 Text nur außerhalb der Bühne, so wenig wie möglich.
+
+## Aktualisierung 15.12.2026 — Conversion-Umbau
+
+Die frühere Ausrichtung auf Social-Media-Agenturen und White-Label ist überholt.
+Aktuelle Zielgruppe sind **Personenmarken mit eigenem Rohmaterial** (Podcast,
+YouTube, Webinar oder Talking-Head-Clips).
+
+Das Angebot auf der Seite ist jetzt konkret:
+
+- **20 fertige Shorts pro Monat für 1.000 €**
+- Auswahl der stärksten Momente, Schnitt und Captions im eigenen Stil
+- fertige Dateien für TikTok, Instagram Reels und YouTube Shorts
+- Probeclip aus echtem Material vor dem Abo-Start
+- kein Posting und keine Kanalbetreuung
+
+Die Regeln „keine Preise“ und „Für Agenturen“ gelten damit nicht mehr.
+Weiterhin gilt: kein Wort über KI und keine Erklärung repetitiver Schnittstile.
+Der nächste Conversion-Schritt ist ein echter Buchungslink; bis dahin führt
+der CTA zu einem Anfrageformular, das eine E-Mail vorbereitet. Echte
+Beispiel-Shorts sollten die illustrierte Wandlungs-Sektion ergänzen oder
+ersetzen, sobald freigegebenes Material vorliegt.

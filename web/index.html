@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Zack Studio · Shortform-Videos in Serie</title>
-<meta name="description" content="Zack Studio schneidet Shortform-Videos in Serie für Social-Media-Agenturen. Unter Ihrem Namen, in Ihrem Stil, im Takt Ihrer Kunden.">
+<title>Zack Studio · 20 Shorts im Monat aus Ihrem Material</title>
+<meta name="description" content="Zack Studio macht aus Ihrem Longform- oder Talking-Head-Material 20 fertige Shorts pro Monat – für Personenmarken, in Ihrem Stil, für 1.000 € im Monat.">
+<link rel="canonical" href="https://zackstudio.eu/">
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="Zack Studio">
-<meta property="og:description" content="Shortform-Videos in Serie. Schnitt für Agenturen, unter Ihrem Namen.">
+<meta property="og:description" content="20 fertige Shorts pro Monat aus Ihrem vorhandenen Material. Für Personenmarken, in Ihrem Stil.">
+<meta property="og:url" content="https://zackstudio.eu/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://zackstudio.eu/og.png">
 <meta name="theme-color" content="#05060a">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Zack Studio","url":"https://zackstudio.eu/","email":"hallo@zackstudio.eu","description":"20 fertige Shorts pro Monat aus vorhandenem Longform- oder Talking-Head-Material für Personenmarken.","areaServed":"DE","priceRange":"1000 EUR"}
+</script>
 <link rel="icon" href="z.png">
 <link rel="apple-touch-icon" href="og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,6 +163,39 @@ img{max-width:100%}
 .kontaktfeld .nebenzeile{font-size:13px}
 .kontaktfeld .nebenzeile a{margin:0 10px}
 
+/* ── Angebot, Beweis, Fragen, Anfrage ─────────────────────────────────── */
+.angebot{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(14px,1.8vw,24px);align-items:stretch}
+.preis{font:600 clamp(54px,7vw,92px)/.95 var(--clean);letter-spacing:-.045em;margin:8px 0 4px;color:#fff}
+.preis small{font-size:.28em;font-weight:500;letter-spacing:-.01em;color:var(--grau)}
+.angebot .tafel p{max-width:none}
+.punkte{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}
+.punkte li{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;font:400 15px/1.55 var(--clean);color:#e3e5ec}
+.punkte li::before{content:'✓';display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--linie);border-radius:50%;font-size:12px;color:#fff}
+.punkte b{color:#fff;font-weight:600}
+.wandlung{display:grid;grid-template-columns:1fr auto 1.2fr;gap:clamp(14px,2.4vw,30px);align-items:center}
+.roh{border:1px solid var(--linie);border-radius:18px;padding:20px;background:rgba(255,255,255,.035)}
+.roh .balken{height:10px;border-radius:99px;background:linear-gradient(90deg,rgba(233,235,241,.75),rgba(233,235,241,.18));margin:12px 0}
+.roh .balken:nth-child(3){width:78%}.roh .balken:nth-child(4){width:58%}
+.pfeil{font:300 42px/1 var(--clean);color:var(--grau)}
+.clips{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.clip{aspect-ratio:9/16;border-radius:14px;border:1px solid rgba(255,255,255,.16);padding:12px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(165deg,rgba(233,235,241,.28),rgba(20,21,26,.9) 58%);box-shadow:0 24px 50px -28px rgba(0,0,0,.9)}
+.clip:nth-child(2){transform:translateY(14px)}.clip:nth-child(4){transform:translateY(10px)}
+.clip span{font:600 12px/1.25 var(--clean);color:#fff}.clip small{font:400 11px/1.3 var(--clean);color:#c9ccd4;margin-top:5px}
+.fragen{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.8vw,24px)}
+.frage .tafel{height:100%}.frage h3{font:600 20px/1.25 var(--clean);letter-spacing:-.02em;margin:0 0 10px}.frage p{margin:0;font:400 15px/1.6 var(--clean);color:#e3e5ec}
+.anfrage{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,56px);text-align:left;align-items:start}
+.anfrage h2{margin:0}.anfrage .intro{margin:16px 0 0}
+form{display:grid;gap:14px}
+.feld{display:grid;gap:7px;text-align:left}
+.feld label{font:500 13px/1.3 var(--clean);color:#f5f5f7}
+.feld input,.feld select,.feld textarea{width:100%;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(5,6,10,.42);color:#fff;
+  padding:14px 15px;font:400 15px/1.4 var(--clean);outline:none}
+.feld textarea{min-height:104px;resize:vertical}
+.feld input:focus,.feld select:focus,.feld textarea:focus{border-color:rgba(255,255,255,.65);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+form .knopf{justify-content:center;border:0;cursor:pointer;margin-top:4px;font-family:var(--clean)}
+.formhinweis{font:400 12px/1.55 var(--clean);color:var(--grau);margin:0;text-align:left}
+
 footer{position:relative;z-index:12;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;
   max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px) 40px;color:var(--grau);font:400 12px/1.6 var(--clean)}
 footer nav a{text-decoration:none;margin-right:18px;color:var(--grau)}
@@ -165,7 +203,9 @@ footer nav a:hover{color:var(--chrom)}
 
 /* ── Handy ────────────────────────────────────────────────────────────── */
 @media (max-width:860px){
-  .reihe,.breit{grid-template-columns:1fr}
+  .reihe,.breit,.angebot,.fragen,.anfrage{grid-template-columns:1fr}
+  .wandlung{grid-template-columns:1fr}.pfeil{transform:rotate(90deg);justify-self:center}
+  .clips{grid-template-columns:repeat(3,1fr)}.clip:nth-child(n+4){display:none}
   .tafel{border-radius:18px}
   .tafel p{max-width:none}
   .kopf .kontakt{padding:9px 13px;font-size:12px}
@@ -176,6 +216,7 @@ footer nav a:hover{color:var(--chrom)}
   .knopf,.knopf svg{transition:none}
 }
 </style>
+<noscript><style>.karte{opacity:1;transform:none}.laden{display:none}</style></noscript>
 </head>
 <body>
 
@@ -191,13 +232,13 @@ footer nav a:hover{color:var(--chrom)}
   <div class="schleier"></div>
 </div>
 
-<div class="start" id="start">
-  <h1>Quantität und Qualität treffen bei Shortform erstmals zusammen.</h1>
+<div class="start" id="start" aria-hidden="true">
+  <p>Quantität und Qualität treffen bei Shortform erstmals zusammen.</p>
 </div>
 
 <header class="kopf">
   <a class="marke" href="/" aria-label="Zack Studio"><img src="zack-chrom.png" alt="Zack" width="110" height="38"></a>
-  <a class="kontakt termin" href="#kontakt">Erstgespräch buchen</a>
+  <a class="kontakt termin" href="#kontakt">Erstgespräch anfragen</a>
 </header>
 
 <!-- Glasflächen, die aus dem Raum kommen. Jede hat ein Fenster auf dem Scrollweg (data-von/data-bis in Anteilen). -->
@@ -206,33 +247,33 @@ footer nav a:hover{color:var(--chrom)}
 
   <section class="glas" data-von=".27" data-bis=".37" data-x="25" data-y="52" data-xh="50" data-yh="62" data-w="min(520px,86vw)" data-seite="-1">
     <div class="tafel">
-      <h1>Shortform-Schnitt für Social-Media-Agenturen.</h1>
-      <p>Unter Ihrem Namen, in Ihrem Stil, im Takt Ihrer Kunden.</p>
+      <h1>20 Shorts im Monat. Aus Material, das Sie schon haben.</h1>
+      <p>Für Personenmarken mit Podcast, YouTube-Kanal oder Talking-Head-Videos.</p>
     </div>
   </section>
 
   <section class="glas" data-von=".36" data-bis=".45" data-x="20" data-y="36" data-xh="50" data-yh="30" data-w="min(360px,84vw)" data-seite="-1">
-    <div class="tafel"><p class="k">1</p><h2>Sie senden das Material.</h2></div>
+    <div class="tafel"><p class="k">1</p><h2>Sie senden Ihr Material.</h2></div>
   </section>
   <section class="glas" data-von=".43" data-bis=".52" data-x="50" data-y="66" data-xh="50" data-yh="66" data-w="min(360px,84vw)" data-seite="0">
-    <div class="tafel"><p class="k">2</p><h2>Wir schneiden in Ihrem Stil.</h2></div>
+    <div class="tafel"><p class="k">2</p><h2>Wir finden die stärksten Momente.</h2></div>
   </section>
   <section class="glas" data-von=".50" data-bis=".59" data-x="80" data-y="38" data-xh="50" data-yh="34" data-w="min(360px,84vw)" data-seite="1">
-    <div class="tafel"><p class="k">3</p><h2>Fertig für jede Plattform.</h2></div>
+    <div class="tafel"><p class="k">3</p><h2>20 fertige Shorts. Jeden Monat.</h2></div>
   </section>
 
   <section class="glas" data-von=".61" data-bis=".75" data-x="50" data-y="50" data-w="min(600px,88vw)" data-seite="0">
     <div class="tafel" style="text-align:center">
-      <h2>Ein fester Monatspreis.</h2>
-      <p style="margin-left:auto;margin-right:auto">Die Stückzahl spielt kaum eine Rolle. Günstiger als ein eigener Cutter, ohne jemanden einzustellen.</p>
+      <h2>1.000 € im Monat.</h2>
+      <p style="margin-left:auto;margin-right:auto">Planbarer Output statt Schnitt-Stau – ohne eigenen Cutter einzustellen.</p>
     </div>
   </section>
 
   <section class="glas" data-von=".78" data-bis=".935" data-x="50" data-y="50" data-w="min(620px,88vw)" data-seite="0">
     <div class="tafel" style="text-align:center">
       <h2>Erst prüfen, dann starten.</h2>
-      <p style="margin-left:auto;margin-right:auto">Im Erstgespräch klären wir, ob Ihre Formate zu unserem Takt passen. Wenn nicht, sagen wir es Ihnen.</p>
-      <a class="knopf magnet termin" href="#kontakt">Erstgespräch buchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <p style="margin-left:auto;margin-right:auto">Wir sehen uns Ihr Material an und schneiden einen Probeclip, bevor Sie sich entscheiden.</p>
+      <a class="knopf magnet termin" href="#kontakt">Erstgespräch anfragen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </section>
 </div>
@@ -242,21 +283,67 @@ footer nav a:hover{color:var(--chrom)}
 <div class="hinweis" id="hinweis" aria-hidden="true"><span>Scrollen</span><i></i></div>
 
 <main class="seite" id="seite">
+  <section class="abschnitt" id="angebot">
+    <p class="ueber">Das Abo</p>
+    <h2 class="titel">Ein Monat Material. Zwanzig fertige Shorts.</h2>
+    <div class="angebot">
+      <div class="karte"><div class="tafel">
+        <p class="k">Für Personenmarken</p>
+        <p class="preis">1.000&nbsp;€ <small>/ Monat</small></p>
+        <p>Für Podcaster, Coaches, Experten und Unternehmer, die regelmäßig aufnehmen – aber nicht regelmäßig schneiden.</p>
+        <a class="knopf magnet termin" href="#kontakt">Erstgespräch anfragen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div></div>
+      <div class="karte"><div class="tafel">
+        <p class="k">Das bekommen Sie</p>
+        <ul class="punkte">
+          <li><span><b>20 fertige Shorts pro Monat</b> aus Longform oder Talking-Head-Rohclips</span></li>
+          <li><span><b>Auswahl der stärksten Momente</b> statt wahllos geschnittener Ausschnitte</span></li>
+          <li><span><b>Schnitt und Captions in Ihrem Stil</b>, wiedererkennbar statt austauschbar</span></li>
+          <li><span><b>Fertige Dateien</b> für TikTok, Instagram Reels und YouTube Shorts</span></li>
+          <li><span><b>Ein fester Rhythmus</b> und eine Ansprechperson – Sie behalten Kanal und Stimme</span></li>
+        </ul>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="beweis">
+    <p class="ueber">Von Rohmaterial zu Reichweite</p>
+    <h2 class="titel">Erst sehen, dann entscheiden.</h2>
+    <div class="karte"><div class="tafel">
+      <div class="wandlung" aria-label="Aus einem langen Video oder Rohclips werden zwanzig fertige Shorts">
+        <div class="roh">
+          <p class="k">Ihr Material</p>
+          <div class="balken"></div><div class="balken"></div><div class="balken"></div>
+          <p>Podcast, Webinar, YouTube-Video oder Talking-Head-Clips.</p>
+        </div>
+        <div class="pfeil" aria-hidden="true">→</div>
+        <div class="clips" aria-hidden="true">
+          <div class="clip"><span>Starker Einstieg</span><small>Hook</small></div>
+          <div class="clip"><span>Klare Aussage</span><small>Captions</small></div>
+          <div class="clip"><span>Ihr Stil</span><small>Wiedererkennbar</small></div>
+          <div class="clip"><span>Fertig gepostet</span><small>9:16</small></div>
+          <div class="clip"><span>20× im Monat</span><small>Planbar</small></div>
+        </div>
+      </div>
+      <p style="max-width:none;margin-top:26px">Bevor das Abo startet, schneiden wir einen <b>Probeclip aus Ihrem echten Material</b>. So beurteilen Sie nicht unsere Versprechen, sondern das Ergebnis in Ihrem Stil.</p>
+    </div></div>
+  </section>
+
   <section class="abschnitt" id="ablauf">
     <p class="ueber">So läuft es</p>
     <h2 class="titel">Drei Schritte.</h2>
     <div class="reihe">
       <article class="karte"><div class="tafel">
         <p class="nr">1</p><h3>Erstgespräch</h3>
-        <p>Dreißig Minuten. Wir sehen uns Ihre Formate an und sagen ehrlich, ob Sie mit uns Zeit und Geld sparen. Wenn nicht, war es ein kurzes Gespräch.</p>
+        <p>Dreißig Minuten. Wir sehen uns Ihr Material und Ihre Ziele an und sagen ehrlich, ob sich 20 Shorts im Monat für Sie lohnen.</p>
       </div></article>
       <article class="karte"><div class="tafel">
         <p class="nr">2</p><h3>Probeclip</h3>
-        <p>Aus Ihrem Material, in Ihrem Stil. Sie sehen das Ergebnis, bevor Sie sich entscheiden.</p>
+        <p>Aus Ihrem Material, in Ihrem Stil. Sie sehen das Ergebnis, bevor Sie sich für das Abo entscheiden.</p>
       </div></article>
       <article class="karte"><div class="tafel">
         <p class="nr">3</p><h3>Serie</h3>
-        <p>Ein fester Monatspreis, feste Liefertermine, eine Ansprechperson. Ihr Kunde sieht Ihren Namen.</p>
+        <p>Sie liefern Ihr Material im vereinbarten Rahmen. Wir liefern jeden Monat 20 fertige Shorts zu festen Terminen.</p>
       </div></article>
     </div>
   </section>
@@ -265,24 +352,64 @@ footer nav a:hover{color:var(--chrom)}
     <div class="breit">
       <div class="karte"><div class="tafel">
         <p class="k">Für wen</p>
-        <p class="zitat">Für Agenturen, deren Kunden regelmäßig Shortform brauchen und deren Clips klaren Vorgaben folgen.</p>
+        <p class="zitat">Für Personenmarken, die schon aufnehmen – und deren bestes Material bisher ungenutzt liegen bleibt.</p>
       </div></div>
       <div class="karte"><div class="tafel">
         <ul class="liste">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Passt</b>Feste Formate, gleichbleibender Stil, planbare Mengen. Hier sparen Sie Zeit und Geld.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg><span><b>Passt nicht</b>Jeder Clip eine eigene Idee, jedes Mal ein neuer Look. Das schneiden Sie besser selbst, und wir sagen das im Gespräch.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Passt</b>Sie haben regelmäßig Longform oder Rohclips und wollen daraus einen planbaren Strom fertiger Shorts machen.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg><span><b>Passt nicht</b>Sie brauchen jeden Clip als komplett neue Kreatividee oder eine komplette Kanalbetreuung inklusive Posting.</span></li>
         </ul>
       </div></div>
     </div>
   </section>
 
+  <section class="abschnitt" id="fragen">
+    <p class="ueber">Häufige Fragen</p>
+    <h2 class="titel">Bevor Sie fragen.</h2>
+    <div class="fragen">
+      <article class="karte frage"><div class="tafel"><h3>Was muss ich liefern?</h3><p>Longform wie Podcast, Webinar oder YouTube-Video – oder einzelne Talking-Head-Rohclips. Den passenden Input-Rahmen legen wir im Erstgespräch gemeinsam fest.</p></div></article>
+      <article class="karte frage"><div class="tafel"><h3>Muss ich extra für Shorts drehen?</h3><p>Nein. Der Punkt ist gerade, mehr aus dem Material zu holen, das Sie ohnehin produzieren. Wenn kurze Zusatzaufnahmen helfen, sagen wir Ihnen das konkret.</p></div></article>
+      <article class="karte frage"><div class="tafel"><h3>Posten Sie auch für mich?</h3><p>Nein. Sie bekommen fertige Dateien und behalten Kanal, Stimme und Veröffentlichung in Ihrer Hand. Dadurch bleibt das Abo schlank und planbar.</p></div></article>
+      <article class="karte frage"><div class="tafel"><h3>Was, wenn der Stil nicht passt?</h3><p>Dafür gibt es den Probeclip vor dem Start. Erst wenn Richtung und Qualität stimmen, wird daraus eine Serie.</p></div></article>
+    </div>
+  </section>
+
   <section class="abschnitt kontaktfeld" id="kontakt">
     <div class="karte"><div class="tafel">
-      <p class="k">Erstgespräch</p>
-      <h2>Dreißig Minuten, dann wissen beide Seiten Bescheid.</h2>
-      <p>Buchen Sie direkt einen Termin oder schreiben Sie uns, was Ihre Kunden brauchen.</p>
-      <a class="knopf magnet termin" href="mailto:hallo@zackstudio.eu?subject=Erstgespr%C3%A4ch">Erstgespräch buchen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <span class="nebenzeile"><a href="mailto:hallo@zackstudio.eu">hallo@zackstudio.eu</a> · <a href="tel:+491743655327">+49 1743 655327</a></span>
+      <div class="anfrage">
+        <div>
+          <p class="k">Erstgespräch</p>
+          <h2>Dreißig Minuten, dann wissen beide Seiten Bescheid.</h2>
+          <p class="intro">Erzählen Sie kurz, welches Material Sie haben. Wir melden uns mit einer ehrlichen Einschätzung und den nächsten Schritten für Ihren Probeclip.</p>
+          <span class="nebenzeile"><a href="mailto:hallo@zackstudio.eu">hallo@zackstudio.eu</a> · <a href="tel:+491743655327">+49 1743 655327</a></span>
+        </div>
+        <form id="anfrage-formular">
+          <div class="feld">
+            <label for="name">Ihr Name</label>
+            <input id="name" name="name" autocomplete="name" required>
+          </div>
+          <div class="feld">
+            <label for="material">Welches Material haben Sie?</label>
+            <select id="material" name="material" required>
+              <option value="">Bitte auswählen</option>
+              <option>Podcast oder Longform-Videos</option>
+              <option>Talking-Head-Rohclips</option>
+              <option>Beides</option>
+              <option>Noch unsicher</option>
+            </select>
+          </div>
+          <div class="feld">
+            <label for="link">Link zu Kanal oder Beispiel <span style="color:var(--grau)">(optional)</span></label>
+            <input id="link" name="link" type="url" inputmode="url" placeholder="https://">
+          </div>
+          <div class="feld">
+            <label for="nachricht">Was soll aus Ihrem Material werden?</label>
+            <textarea id="nachricht" name="nachricht" required placeholder="Zum Beispiel: Ich veröffentliche wöchentlich einen Podcast und möchte daraus regelmäßig Shorts machen."></textarea>
+          </div>
+          <button class="knopf" type="submit">Anfrage per E-Mail senden <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <p class="formhinweis">Das Formular öffnet Ihr E-Mail-Programm mit der vorbereiteten Nachricht. Auf dieser Website werden Ihre Angaben nicht gespeichert.</p>
+        </form>
+      </div>
     </div></div>
   </section>
 </main>
@@ -325,7 +452,7 @@ const mitTitel = !reduziert && typeof createImageBitmap === 'function' && !(navi
 if (mitTitel) document.documentElement.classList.add('mit-titel');
 const P_TITEL = .28;           // Scrollweg des Vorspanns: QUANTITAET und QUALITAET ruecken zusammen und verschmelzen
 const Q_PRO = .905;            // Buehnenweg je Scrollweg waehrend des Vorspanns: der Klappenarm hebt sich, der Schlag faellt aufs Zusammentreffen
-/* Terminbuchung: sobald der Calendly-Link steht, hier eintragen, alle Knoepfe „Erstgespraech buchen" zeigen dann dorthin */
+/* Terminbuchung: sobald ein Buchungslink steht, hier eintragen; die Erstgespraech-Knoepfe zeigen dann dorthin statt zum Anfrageformular */
 const TERMIN = '';
 if (TERMIN) for (const a of document.querySelectorAll('a.termin')) { a.href = TERMIN; a.target = '_blank'; a.rel = 'noopener'; }
 /* Scrollweg der Buehne: 0 waehrend des Vorspanns, dann 0…1 ueber den Rest */
@@ -590,6 +717,26 @@ for (const k of document.querySelectorAll('.magnet')) {
   });
   k.addEventListener('pointerleave', () => { k.style.transform = ''; });
 }
+
+/* ── Anfrage: bereitet eine E-Mail vor, speichert nichts auf der Seite ── */
+const formular = $('anfrage-formular');
+if (formular) formular.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const daten = new FormData(formular);
+  const betreff = 'Erstgespräch Zack Studio – ' + daten.get('name');
+  const text = [
+    'Hallo Zack Studio,',
+    '',
+    'ich interessiere mich für 20 Shorts pro Monat.',
+    '',
+    'Name: ' + daten.get('name'),
+    'Material: ' + daten.get('material'),
+    'Link: ' + (daten.get('link') || '—'),
+    '',
+    daten.get('nachricht'),
+  ].join('\n');
+  location.href = 'mailto:hallo@zackstudio.eu?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+});
 
 /* ── Karten unter dem Helden ─────────────────────────────────────────── */
 const beobachter = new IntersectionObserver((eintraege) => {
