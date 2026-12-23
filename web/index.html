@@ -172,9 +172,23 @@ footer{position:relative;z-index:12;display:flex;flex-wrap:wrap;gap:10px 22px;ju
 footer nav a{text-decoration:none;margin-right:18px;color:var(--grau)}
 footer nav a:hover{color:var(--chrom)}
 
+/* ── Referenzfilm ─────────────────────────────────────────────────────── */
+.referenz{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:clamp(28px,6vw,88px);align-items:center;justify-content:center}
+.referenz .rahmen{position:relative;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#f5f6fb;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 40px 90px -34px rgba(0,0,0,.75)}
+.referenz video{width:100%;height:100%;display:block;object-fit:cover}
+.referenz .an{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.referenz .an span{margin-bottom:24px;padding:14px 20px;border-radius:999px;background:rgba(11,12,18,.86);color:#f5f5f7;font:500 15px/1 var(--clean)}
+.referenz .an:focus-visible span{outline:2px solid #fff;outline-offset:3px}
+.referenz .an[hidden]{display:none}
+.referenz .titel{margin-bottom:20px}
+.referenz p.wort{margin:0 0 16px;max-width:42ch;font:400 clamp(15px,1.2vw,18px)/1.55 var(--clean);color:#cfd1d6}
+.referenz p.klein{margin:0;font:400 13px/1.6 var(--clean);color:var(--grau);max-width:46ch}
+
 /* ── Handy ────────────────────────────────────────────────────────────── */
 @media (max-width:860px){
-  .reihe,.breit{grid-template-columns:1fr}
+  .reihe,.breit,.referenz{grid-template-columns:1fr}
+  .referenz .rahmen{width:min(340px,100%);margin:0 auto}
   .tafel{border-radius:18px}
   .tafel p{max-width:none}
   .kopf .kontakt{padding:9px 13px;font-size:12px}
@@ -270,6 +284,20 @@ footer nav a:hover{color:var(--chrom)}
         <p class="nr">3</p><h3>Serie</h3>
         <p>Ein fester Monatspreis, feste Liefertermine, eine Ansprechperson. Ihr Kunde sieht Ihren Namen.</p>
       </div></article>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="referenz">
+    <div class="referenz">
+      <div class="rahmen">
+        <video id="refFilm" src="referenz-bruno.mp4" poster="referenz-bruno.jpg" preload="none" playsinline controlslist="nodownload" aria-label="Referenzfilm: Dein Hund drückt dich weg"></video>
+        <button class="an" id="refAn" type="button"><span>Mit Ton ansehen</span></button>
+      </div>
+      <div>
+        <h2 class="titel">Dein Hund drückt dich weg.</h2>
+        <p class="wort">Ein Film für eine Hundeschule. Bruno hört alles, nur nicht auf seinen Menschen. Geschichte, Bilder, Stimme und Sounds entstehen für genau dieses Thema.</p>
+        <p class="klein">Eigenes Beispiel von Zack Studio. Die Hundeschule Sitzplatz ist erfunden.</p>
+      </div>
     </div>
   </section>
 
@@ -704,6 +732,12 @@ Promise.all([
   ]),
   mitTitel ? Promise.race([titelBereit, new Promise((ok) => setTimeout(ok, 6000))]) : Promise.resolve(),
 ]).then(los);
+</script>
+<script>
+(() => { const f = document.getElementById('refFilm'), k = document.getElementById('refAn');
+  k.addEventListener('click', () => { k.hidden = true; f.controls = true; f.play(); f.focus(); });
+  f.addEventListener('ended', () => { f.controls = false; f.load(); k.hidden = false; });
+  new IntersectionObserver(e => { if (!e[0].isIntersecting) f.pause(); }).observe(f); })();
 </script>
 </body>
 </html>
